@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { Rocket } from 'lucide-react';
 import { AppId } from '../../../lib/constants';
 
 interface NotificationItem {
@@ -98,7 +99,7 @@ export const QuickShadeNotifications: React.FC<QuickShadeNotificationsProps> = (
             </p>
             <p className="text-[11px] opacity-80 truncate">Surakarta / Remote · Kotlin, Flutter, React</p>
           </div>
-          <span className="material-symbols-rounded text-[20px] shrink-0">rocket_launch</span>
+          <Rocket size={19} className="shrink-0" />
         </div>
         {/* Expressive Progress Track */}
         <div className="flex items-center gap-1.5 pt-0.5">

@@ -8,6 +8,7 @@ import { WindowsShell } from './shells/windows';
 import { AndroidShell } from './shells/android';
 import { WindowsLockScreen } from './shells/windows/WindowsLockScreen';
 import { AndroidLockScreen } from './shells/android/AndroidLockScreen';
+import { PixelWallpaper } from './shells/android/PixelWallpaper';
 import { AppId, APP_IDS } from '../lib/constants';
 import { notch } from './notch';
 
@@ -144,7 +145,8 @@ export const OSRoot: React.FC = () => {
     return resolvedShell === 'windows' ? (
       <WindowsLockScreen onUnlock={handleUnlock} />
     ) : (
-      <div className="relative w-screen h-screen overflow-hidden bg-[var(--m3-surface)]">
+      <div className="relative w-screen h-[100dvh] overflow-hidden bg-[var(--m3-surface)]">
+        <PixelWallpaper />
         <AndroidLockScreen onUnlock={handleUnlock} />
       </div>
     );
@@ -153,7 +155,7 @@ export const OSRoot: React.FC = () => {
   const direction = resolvedShell === 'windows' ? 'to-windows' : 'to-android';
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden bg-black [perspective:1200px]">
+    <main className="relative w-screen h-[100dvh] overflow-hidden bg-black [perspective:1200px]">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={resolvedShell}

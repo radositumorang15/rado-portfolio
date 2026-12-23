@@ -62,8 +62,8 @@ export const StatusBar: React.FC<StatusBarProps> = ({
         )}
       </div>
 
-      {/* Center: Pixel Front Camera Punch-Hole */}
-      <div className="absolute left-1/2 -translate-x-1/2 w-[15px] h-[15px] rounded-full bg-black ring-1 ring-white/15 shadow-inner flex items-center justify-center pointer-events-none">
+      {/* Center: Pixel Front Camera Punch-Hole (Desktop Preview Frame Only) */}
+      <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 w-[15px] h-[15px] rounded-full bg-black ring-1 ring-white/15 shadow-inner items-center justify-center pointer-events-none">
         <div className="w-[5px] h-[5px] rounded-full bg-[#1e293b]/90" />
       </div>
 

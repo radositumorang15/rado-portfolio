@@ -68,7 +68,7 @@ export const Recents: React.FC<RecentsProps> = ({ isOpen, onClose }) => {
 
   return (
     <div
-      className="m3-live-blur absolute inset-0 z-40 flex flex-col justify-between items-center pt-12 pb-3 px-4 select-none animate-m3-drawer"
+      className="m3-live-blur absolute inset-0 z-40 flex flex-col justify-between items-center pt-12 pb-[max(0.9rem,env(safe-area-inset-bottom))] px-4 select-none animate-m3-drawer"
       onClick={onClose}
     >
       {/* Cards Carousel (Pixel Overview: Floating Icon Above Card, No Desktop Header) */}

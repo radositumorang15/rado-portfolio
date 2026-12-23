@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { CloudSun, Flashlight, Fingerprint, Camera } from 'lucide-react';
 import { playAndroidTapSound } from '../../../lib/audio';
 import { usePrefsStore } from '../../../store/prefs';
 
@@ -26,16 +27,15 @@ export const AndroidLockScreen: React.FC<AndroidLockScreenProps> = ({
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
-      const parts = now
-        .toLocaleTimeString('id-ID', {
-          timeZone: 'Asia/Jakarta',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-        })
-        .split(/[:.]/);
-      setHours(parts[0] || '12');
-      setMinutes(parts[1] || '00');
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).formatToParts(now);
+
+      setHours(parts.find((p) => p.type === 'hour')?.value || '12');
+      setMinutes(parts.find((p) => p.type === 'minute')?.value || '00');
 
       setDateStr(
         now.toLocaleDateString(language === 'id' ? 'id-ID' : 'en-US', {
@@ -61,7 +61,7 @@ export const AndroidLockScreen: React.FC<AndroidLockScreenProps> = ({
     playAndroidTapSound();
     setTimeout(() => {
       onUnlock();
-    }, 340);
+    }, 320);
   }, [isSlidingUp, onUnlock]);
 
   useEffect(() => {
@@ -89,7 +89,7 @@ export const AndroidLockScreen: React.FC<AndroidLockScreenProps> = ({
 
     const onPointerUp = () => {
       window.removeEventListener('pointermove', onPointerMove);
-      if (currentDy > 80) {
+      if (currentDy > 72) {
         handleUnlock();
       } else {
         setDragOffset(0);
@@ -114,13 +114,26 @@ export const AndroidLockScreen: React.FC<AndroidLockScreenProps> = ({
     <div
       ref={containerRef}
       style={dragStyle}
-      className="m3-live-blur absolute inset-0 z-[70] select-none flex flex-col justify-between items-center py-9 px-6 text-[var(--m3-on-surface)] transition-all duration-350 ease-[cubic-bezier(0.38,1.21,0.22,1)]"
+      className="m3-live-blur absolute inset-0 z-[70] select-none flex flex-col justify-between items-center text-[var(--m3-on-surface)] transition-all duration-350 ease-[cubic-bezier(0.38,1.21,0.22,1)] overflow-hidden"
     >
-      {/* Top Status Row */}
-      <div className="relative z-10 w-full flex items-center justify-between px-1 text-xs">
-        <span className="text-[11px] font-semibold opacity-90">5G · Rado-Net</span>
-        <div className="w-[14px] h-[14px] rounded-full bg-black ring-1 ring-white/15" />
-        <div className="flex items-center gap-1">
+      {/* 1. Pinned Top Status Row */}
+      <div className="relative z-10 w-full flex items-center justify-between px-5 pt-3 pb-1 text-xs shrink-0">
+        <span className="text-[11px] font-semibold tracking-tight opacity-90">5G · Rado-Net</span>
+        <div className="hidden md:block absolute left-1/2 -translate-x-1/2 w-[14px] h-[14px] rounded-full bg-black ring-1 ring-white/15" />
+        <div className="flex items-center gap-1.5">
+          <svg
+            width="13"
+            height="11"
+            viewBox="0 0 16 12"
+            fill="currentColor"
+            className="opacity-90"
+            aria-hidden="true"
+          >
+            <rect x="0.5" y="8" width="2.6" height="4" rx="1" />
+            <rect x="4.5" y="5.5" width="2.6" height="6.5" rx="1" />
+            <rect x="8.5" y="3" width="2.6" height="9" rx="1" />
+            <rect x="12.5" y="0.5" width="2.6" height="11.5" rx="1" />
+          </svg>
           <div
             className="h-[13px] w-[24px] rounded-[4px] flex items-center justify-center"
             style={{
@@ -128,43 +141,44 @@ export const AndroidLockScreen: React.FC<AndroidLockScreenProps> = ({
               color: 'var(--m3-surface)',
             }}
           >
-            <span className="text-[8.5px] font-extrabold leading-none">88</span>
+            <span className="text-[8.5px] font-extrabold leading-none tabular-nums">88</span>
           </div>
         </div>
       </div>
 
-      {/* Android 16 QPR1 Two-Line Giant Expressive Variable Clock + At a Glance */}
-      <div className="relative z-10 flex flex-col items-center select-none my-auto w-full">
-        <div className="flex items-center gap-2 text-sm font-medium text-[var(--m3-on-surface)] mb-2">
+      {/* 2. Center: Crisp Pixel At a Glance + Balanced Two-Line Expressive Clock + Notification Pill */}
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 w-full min-h-0">
+        <div className="inline-flex items-center gap-2 text-[14px] font-medium tracking-tight text-[var(--m3-on-surface)] mb-3">
           <span>{dateStr || 'Wed, 23 Dec'}</span>
-          <span>·</span>
-          <span className="inline-flex items-center gap-1">
-            <span className="material-symbols-rounded text-[17px] text-[#FDD663]">
-              partly_cloudy_day
-            </span>
+          <span className="opacity-50">•</span>
+          <span className="inline-flex items-center gap-1.5">
+            <CloudSun size={16} className="text-amber-400 shrink-0" />
             <span>29°C</span>
           </span>
         </div>
 
-        {/* Giant Two-Line Stacked Expressive Clock */}
+        {/* Balanced Proportional Two-Line Stacked Clock */}
         <div
-          className="flex flex-col items-center leading-[0.86] font-extrabold tracking-tight tabular-nums"
+          className="flex flex-col items-center font-bold tabular-nums select-none"
           style={{
-            fontSize: '104px',
+            fontSize: 'clamp(68px, 12.5dvh, 92px)',
+            lineHeight: 0.92,
+            letterSpacing: '-0.03em',
             color: 'var(--m3-primary)',
-            fontVariationSettings: "'wght' 760, 'wdth' 115",
+            fontVariationSettings: "'wght' 720, 'wdth' 108",
+            textShadow: '0 4px 20px rgba(0, 0, 0, 0.18)',
           }}
         >
           <span>{hours}</span>
           <span>{minutes}</span>
         </div>
 
-        {/* Compact Lock Screen Notification Pill (Android 16 QPR1) */}
+        {/* Clean Compact Notification Pill */}
         <button
           onClick={handleUnlock}
-          className="mt-7 px-4 py-2 rounded-full bg-[var(--m3-surface-container-high)]/90 border border-[var(--m3-outline-variant)]/40 flex items-center gap-2.5 shadow-sm cursor-pointer active:scale-95 transition-transform"
+          className="mt-5 px-4 py-2 rounded-full bg-[var(--m3-surface-container-high)]/95 border border-[var(--m3-outline-variant)]/45 flex items-center gap-2.5 shadow-sm cursor-pointer active:scale-95 transition-transform max-w-[280px]"
         >
-          <div
+          <span
             className="w-6 h-6 rounded-full font-bold text-[10px] flex items-center justify-center shrink-0"
             style={{
               backgroundColor: 'var(--m3-primary)',
@@ -172,24 +186,23 @@ export const AndroidLockScreen: React.FC<AndroidLockScreenProps> = ({
             }}
           >
             RN
-          </div>
-          <span className="text-xs font-medium text-[var(--m3-on-surface)] truncate max-w-[200px]">
-            {language === 'id' ? 'RadoOS · 3 notifikasi baru' : 'RadoOS · 3 new updates'}
+          </span>
+          <span className="text-xs font-medium text-[var(--m3-on-surface)] truncate">
+            {language === 'id' ? 'RadoOS · 3 pembaruan baru' : 'RadoOS · 3 new updates'}
           </span>
         </button>
       </div>
 
-      {/* Bottom Row: Left Flashlight + Center Under-Display Fingerprint + Right Camera */}
-      <div className="relative z-10 w-full flex flex-col items-center gap-4">
-        <div className="w-full flex items-center justify-between px-2">
-          {/* Left Quick Shortcut: Flashlight */}
+      {/* 3. Bottom Safe-Area Row: Instant SVG Shortcuts & Fingerprint */}
+      <div className="relative z-10 w-full shrink-0 flex flex-col items-center gap-3 px-6 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="w-full max-w-[320px] flex items-center justify-between">
           <button
             data-lock-shortcut
             onClick={(e) => {
               e.stopPropagation();
               onToggleTorch?.();
             }}
-            className="w-12 h-12 rounded-full flex items-center justify-center transition-all active:scale-90 cursor-pointer"
+            className="w-11 h-11 rounded-full flex items-center justify-center transition-all active:scale-90 cursor-pointer shadow-xs"
             style={{
               backgroundColor: isTorch ? 'var(--m3-primary)' : 'var(--m3-surface-container-high)',
               color: isTorch ? 'var(--m3-on-primary)' : 'var(--m3-on-surface)',
@@ -197,37 +210,37 @@ export const AndroidLockScreen: React.FC<AndroidLockScreenProps> = ({
             title="Flashlight"
             aria-label="Toggle flashlight"
           >
-            <span className="material-symbols-rounded text-[21px]">flashlight_on</span>
+            <Flashlight size={19} />
           </button>
 
-          {/* Center: Under-Display Fingerprint Sensor (Tap to Unlock) */}
           <button
             onClick={handleUnlock}
-            className="w-16 h-16 rounded-full bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] ring-2 ring-[var(--m3-primary)]/40 flex items-center justify-center shadow-lg cursor-pointer active:scale-90 transition-transform"
+            className="w-14 h-14 rounded-full bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] ring-2 ring-[var(--m3-primary)]/40 flex items-center justify-center shadow-md cursor-pointer active:scale-90 transition-transform"
             title="Tap fingerprint or swipe up to unlock"
             aria-label="Unlock with fingerprint"
           >
-            <span className="material-symbols-rounded text-[32px]">fingerprint</span>
+            <Fingerprint size={28} />
           </button>
 
-          {/* Right Quick Shortcut: Camera / Unlock */}
           <button
             data-lock-shortcut
             onClick={(e) => {
               e.stopPropagation();
               handleUnlock();
             }}
-            className="w-12 h-12 rounded-full bg-[var(--m3-surface-container-high)] text-[var(--m3-on-surface)] flex items-center justify-center transition-all active:scale-90 cursor-pointer"
+            className="w-11 h-11 rounded-full bg-[var(--m3-surface-container-high)] text-[var(--m3-on-surface)] flex items-center justify-center transition-all active:scale-90 cursor-pointer shadow-xs"
             title="Open Portfolio"
             aria-label="Open Camera"
           >
-            <span className="material-symbols-rounded text-[21px]">photo_camera</span>
+            <Camera size={19} />
           </button>
         </div>
 
-        <p className="text-[11px] text-[var(--m3-on-surface-variant)] font-medium">
+        <p className="text-[11px] leading-tight text-center text-[var(--m3-on-surface-variant)] font-medium">
           {language === 'id' ? 'Sentuh sidik jari atau geser ke atas' : 'Touch fingerprint or swipe up'}
         </p>
+
+        <div className="w-28 h-1 rounded-full bg-[var(--m3-on-surface)]/45" />
       </div>
     </div>
   );

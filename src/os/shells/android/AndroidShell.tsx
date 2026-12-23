@@ -137,7 +137,7 @@ export const AndroidShell: React.FC = () => {
   };
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#070b10] flex flex-col items-center justify-center select-none text-[var(--m3-on-surface)]">
+    <div className="relative w-screen h-[100dvh] overflow-hidden bg-[#070b10] flex flex-col items-center justify-center select-none text-[var(--m3-on-surface)]">
       {/* Desktop Preview Frame Header */}
       <header className="hidden md:flex items-center justify-between w-full max-w-4xl px-6 py-2 z-10 text-xs text-white/70">
         <div className="flex items-center gap-2">
@@ -161,12 +161,14 @@ export const AndroidShell: React.FC = () => {
         className="relative z-10 w-full h-full md:w-[390px] md:h-[820px] md:max-h-[92vh] md:rounded-[46px] md:border-[7px] md:border-neutral-800 md:shadow-[0_25px_80px_rgba(0,0,0,0.9)] md:ring-1 md:ring-white/10 flex flex-col overflow-hidden bg-[var(--m3-surface)]"
       >
         <PixelWallpaper reducedMotion={reduceMotion} />
-        <StatusBar
-          onPullDownShade={() => setIsShadeOpen(true)}
-          isWifi={isWifi}
-          isBt={isBt}
-          isSaver={reduceMotion}
-        />
+        <div className={isShadeOpen ? 'opacity-0 pointer-events-none transition-opacity duration-150' : 'transition-opacity duration-150'}>
+          <StatusBar
+            onPullDownShade={() => setIsShadeOpen(true)}
+            isWifi={isWifi}
+            isBt={isBt}
+            isSaver={reduceMotion}
+          />
+        </div>
 
         <Home
           onOpenApp={handleOpenApp}

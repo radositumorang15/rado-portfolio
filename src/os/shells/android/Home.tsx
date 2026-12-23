@@ -82,7 +82,7 @@ export const Home: React.FC<HomeProps> = ({
   });
 
   return (
-    <div className="relative z-10 flex-1 flex flex-col justify-between w-full px-5 pt-2 pb-2 select-none overflow-y-auto text-[var(--m3-on-surface)]">
+    <div className="relative z-10 flex-1 flex flex-col justify-between w-full px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none overflow-y-auto scrollbar-none text-[var(--m3-on-surface)]">
       {/* 1. Pixel At a Glance & M3 Expressive Profile Widget */}
       <div className="flex flex-col gap-3.5 mt-1">
         <div className="px-1">

@@ -104,17 +104,26 @@ export function usePixelGestures({
 
       const isInteractive = (e.target as HTMLElement).closest('button, input, textarea, a');
 
-      if (y > devHeight - 38) {
+      if (isShadeOpen) {
+        if ((e.target as HTMLElement).closest('[data-shade-handle]') || y > devHeight - 120) {
+          gestureType = 'closeShade';
+        } else if (x < 24 && !isInteractive) {
+          gestureType = 'backLeft';
+        } else if (x > r.width - 24 && !isInteractive) {
+          gestureType = 'backRight';
+        } else {
+          gestureType = null;
+          return;
+        }
+      } else if (y > devHeight - 38) {
         gestureType = 'nav';
-      } else if (y < 48 && !isShadeOpen) {
+      } else if (y < 48) {
         gestureType = 'openShade';
-      } else if (isShadeOpen && (e.target as HTMLElement).closest('[data-shade-handle]')) {
-        gestureType = 'closeShade';
-      } else if (x < 24 && (hasActiveApp || isDrawerOpen) && !isShadeOpen && !isInteractive) {
+      } else if (x < 24 && (hasActiveApp || isDrawerOpen) && !isInteractive) {
         gestureType = 'backLeft';
-      } else if (x > r.width - 24 && (hasActiveApp || isDrawerOpen) && !isShadeOpen && !isInteractive) {
+      } else if (x > r.width - 24 && (hasActiveApp || isDrawerOpen) && !isInteractive) {
         gestureType = 'backRight';
-      } else if (!hasActiveApp && !isShadeOpen && !isDrawerOpen && !isInteractive && y > devHeight * 0.45) {
+      } else if (!hasActiveApp && !isDrawerOpen && !isInteractive && y > devHeight * 0.45) {
         gestureType = 'openDrawer';
       } else {
         gestureType = null;
@@ -144,7 +153,7 @@ export function usePixelGestures({
       } else if (gestureType === 'backLeft' && dx > 0) {
         const progress = Math.min(1, dx / 90);
         setBackIndicator({ edge: 'left', progress, y: localY });
-        if (hasActiveApp) {
+        if (hasActiveApp && !isShadeOpen) {
           setGestureTransform({
             x: dx * 0.34,
             y: 0,
@@ -156,7 +165,7 @@ export function usePixelGestures({
         const absDx = -dx;
         const progress = Math.min(1, absDx / 90);
         setBackIndicator({ edge: 'right', progress, y: localY });
-        if (hasActiveApp) {
+        if (hasActiveApp && !isShadeOpen) {
           setGestureTransform({
             x: -absDx * 0.34,
             y: 0,
@@ -196,11 +205,13 @@ export function usePixelGestures({
         }
       } else if (type === 'openDrawer') {
         if (dy > 55) onOpenDrawer();
-      } else if (type === 'backLeft' && dx > 72) {
-        if (isDrawerOpen) onCloseDrawer();
+      } else if (type === 'backLeft' && dx > 64) {
+        if (isShadeOpen) onCloseShade();
+        else if (isDrawerOpen) onCloseDrawer();
         else onGoHome();
-      } else if (type === 'backRight' && -dx > 72) {
-        if (isDrawerOpen) onCloseDrawer();
+      } else if (type === 'backRight' && -dx > 64) {
+        if (isShadeOpen) onCloseShade();
+        else if (isDrawerOpen) onCloseDrawer();
         else onGoHome();
       } else if (type === 'openShade') {
         if (-dy > devHeight * 0.12 || -dy > 50) onOpenShade();

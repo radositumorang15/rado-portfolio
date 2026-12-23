@@ -73,7 +73,7 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
 
   return (
     <div
-      className="m3-live-blur absolute inset-0 z-40 flex flex-col pt-10 pb-3 px-4 animate-m3-drawer select-none overflow-hidden"
+      className="m3-live-blur absolute inset-0 z-40 flex flex-col pt-10 pb-[max(0.9rem,env(safe-area-inset-bottom))] px-4 animate-m3-drawer select-none overflow-hidden"
       onClick={onClose}
     >
       <div
