@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { applyAccentColor } from '../lib/colors';
 
 export type Theme = 'system' | 'light' | 'dark';
 export type Shell = 'auto' | 'windows' | 'android';
@@ -42,13 +43,18 @@ export const usePrefsStore = create<PrefsState>((set, get) => ({
   setTheme: (theme) => {
     let resolved: 'light' | 'dark' = 'dark';
     if (theme === 'system') {
-      resolved = typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      resolved =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-color-scheme: light)').matches
+          ? 'light'
+          : 'dark';
     } else {
       resolved = theme;
     }
     if (typeof window !== 'undefined') {
       localStorage.setItem('rn_theme', theme);
       document.documentElement.setAttribute('data-theme', resolved);
+      applyAccentColor(get().accent, resolved);
     }
     set({ theme, resolvedTheme: resolved });
   },
@@ -56,7 +62,10 @@ export const usePrefsStore = create<PrefsState>((set, get) => ({
   setShell: (shell) => {
     let resolved: 'windows' | 'android' = 'windows';
     if (shell === 'auto') {
-      resolved = typeof window !== 'undefined' && window.innerWidth >= 1024 ? 'windows' : 'android';
+      resolved =
+        typeof window !== 'undefined' && window.innerWidth >= 1024
+          ? 'windows'
+          : 'android';
     } else {
       resolved = shell;
     }
@@ -77,9 +86,7 @@ export const usePrefsStore = create<PrefsState>((set, get) => ({
 
   setAccent: (accent) => {
     if (typeof window !== 'undefined') {
-      import('../lib/colors').then(({ applyAccentColor }) => {
-        applyAccentColor(accent);
-      });
+      applyAccentColor(accent, get().resolvedTheme);
     }
     set({ accent });
   },
@@ -118,7 +125,11 @@ export const usePrefsStore = create<PrefsState>((set, get) => ({
     const nextResolved: 'windows' | 'android' = isDesktop ? 'windows' : 'android';
     const { resolvedShell, shell } = get();
 
-    if (shell === 'auto' || (isDesktop && resolvedShell === 'android') || (!isDesktop && resolvedShell === 'windows')) {
+    if (
+      shell === 'auto' ||
+      (isDesktop && resolvedShell === 'android') ||
+      (!isDesktop && resolvedShell === 'windows')
+    ) {
       if (nextResolved !== resolvedShell) {
         document.documentElement.setAttribute('data-shell', nextResolved);
         set({ resolvedShell: nextResolved, shell: 'auto' });
@@ -128,35 +139,41 @@ export const usePrefsStore = create<PrefsState>((set, get) => ({
 
   syncFromDOM: () => {
     if (typeof window === 'undefined') return;
-    const domTheme = document.documentElement.getAttribute('data-theme') as 'light' | 'dark' | null;
+    const domTheme =
+      (document.documentElement.getAttribute('data-theme') as 'light' | 'dark' | null) ||
+      'dark';
+    const savedTheme = (localStorage.getItem('rn_theme') as Theme | null) || 'system';
     const isDesktop = window.innerWidth >= 1024;
     let savedShell = localStorage.getItem('rn_shell') as Shell | null;
 
-    if (!savedShell || savedShell === 'auto' || (isDesktop && savedShell === 'android') || (!isDesktop && savedShell === 'windows')) {
+    if (
+      !savedShell ||
+      savedShell === 'auto' ||
+      (isDesktop && savedShell === 'android') ||
+      (!isDesktop && savedShell === 'windows')
+    ) {
       savedShell = 'auto';
       localStorage.setItem('rn_shell', 'auto');
     }
 
-    const effectiveShell = savedShell === 'auto' ? (isDesktop ? 'windows' : 'android') : savedShell;
+    const effectiveShell =
+      savedShell === 'auto' ? (isDesktop ? 'windows' : 'android') : savedShell;
     document.documentElement.setAttribute('data-shell', effectiveShell);
 
     const savedLang = localStorage.getItem('rn_lang') as Language | null;
     const savedMotion = localStorage.getItem('rn_motion') === 'true';
-    const savedAccent = localStorage.getItem('rn_accent');
+    const savedAccent = localStorage.getItem('rn_accent') || 'blue';
     const savedThemedIcons = localStorage.getItem('rn_themed_icons') === 'true';
 
-    if (savedAccent) {
-      import('../lib/colors').then(({ applyAccentColor }) => {
-        applyAccentColor(savedAccent);
-      });
-    }
+    applyAccentColor(savedAccent, domTheme);
 
     set({
+      theme: savedTheme,
       shell: savedShell,
-      resolvedTheme: domTheme || 'dark',
+      resolvedTheme: domTheme,
       resolvedShell: effectiveShell,
       language: savedLang || 'en',
-      accent: savedAccent || 'blue',
+      accent: savedAccent,
       reduceMotion: savedMotion,
       themedIcons: savedThemedIcons,
     });

@@ -1,15 +1,39 @@
 [data-shell="windows"] {
   --shell-bg: var(--win-mica-active-bg);
   --shell-surface: var(--win-layer-bg);
-  --shell-surface-alt: var(--win-layer-alt-bg);
+  --shell-surface-alt: var(--win-card-bg-default);
   --shell-text: var(--win-text-primary);
   --shell-text-muted: var(--win-text-secondary);
   --shell-border: var(--win-card-stroke-default);
   --shell-accent: var(--win-accent-default);
   --shell-on-accent: var(--win-text-on-accent);
-  --shell-accent-soft: rgba(96, 205, 255, 0.16);
+  --shell-accent-soft: var(--win-accent-soft);
   --shell-radius-card: var(--win-overlay-corner-radius);
   --shell-radius-control: var(--win-control-corner-radius);
+  font-family: var(--win-font-family);
+}
+
+/* Official Acrylic Transient Surface (Taskbar, Start Menu, Flyouts, Context Menus) */
+@layer components {
+  .win-acrylic {
+    position: relative;
+    background-color: var(--win-acrylic-transient-bg);
+    backdrop-filter: blur(32px) saturate(140%);
+    -webkit-backdrop-filter: blur(32px) saturate(140%);
+    border: 1px solid var(--win-surface-stroke-flyout);
+    color: var(--win-text-primary);
+    box-shadow: var(--win-shadow-flyout);
+  }
+
+  .win-acrylic::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
 }
 
 /* Two-Layer Window System */
@@ -17,36 +41,31 @@
   border-radius: var(--win-overlay-corner-radius);
   border: 1px solid var(--win-surface-stroke-default);
   box-shadow: var(--win-shadow-window-inactive);
-  transition: box-shadow var(--win-duration-fast) var(--win-ease-direct-entrance),
-              border-radius var(--win-duration-normal) var(--win-ease-point-to-point);
+  background-color: var(--win-mica-inactive-bg);
+  color: var(--win-text-primary);
+  transition:
+    box-shadow var(--win-duration-fast) var(--win-ease-direct-entrance),
+    border-radius var(--win-duration-normal) var(--win-ease-point-to-point),
+    background-color var(--win-duration-fast) var(--win-ease-fade);
 }
 
 .win-two-layer-window[data-active="true"] {
   box-shadow: var(--win-shadow-window-active);
-}
-
-.win-two-layer-window[data-maximized="true"] {
-  border-radius: var(--win-zero-corner-radius) !important;
-  border: none !important;
-}
-
-/* Base Layer: Mica / Mica Alt */
-.win-base-layer {
-  background-color: var(--win-mica-inactive-bg);
-  transition: background-color var(--win-duration-fast) var(--win-ease-fade);
-}
-
-.win-two-layer-window[data-active="true"] .win-base-layer {
   background-color: var(--win-mica-active-bg);
-  backdrop-filter: blur(60px);
+  backdrop-filter: blur(60px) saturate(125%);
+  -webkit-backdrop-filter: blur(60px) saturate(125%);
+}
+
+.win-two-layer-window[data-maximized="true"],
+.win-two-layer-window[data-snapped="true"] {
+  border-radius: var(--win-zero-corner-radius) !important;
+  border-color: var(--win-card-stroke-default);
 }
 
 /* Content Layer: Primary Workspace */
 .win-content-layer {
   background-color: var(--win-layer-bg);
-  border-top-left-radius: var(--win-overlay-corner-radius);
-  border-top: 1px solid var(--win-card-stroke-default);
-  border-left: 1px solid var(--win-card-stroke-default);
+  color: var(--win-text-primary);
 }
 
 /* Content Card */
@@ -62,11 +81,12 @@
   background-color: var(--win-smoke-dialog-bg);
 }
 
-/* Fluent 2 Controls */
+/* Fluent 2 Standard Control */
 .win-control {
   border-radius: var(--win-control-corner-radius);
   background-color: var(--win-control-fill-rest);
   border: 1px solid var(--win-control-stroke-default);
+  color: var(--win-text-primary);
   font-weight: 400;
   transition: background-color var(--win-duration-fade) var(--win-ease-fade);
 }
@@ -79,10 +99,29 @@
   background-color: var(--win-control-fill-pressed);
 }
 
+/* Fluent 2 Subtle Control */
+.win-subtle-btn {
+  border-radius: var(--win-control-corner-radius);
+  background-color: transparent;
+  color: var(--win-text-primary);
+  transition: background-color var(--win-duration-fade) var(--win-ease-fade);
+}
+
+.win-subtle-btn:hover {
+  background-color: var(--win-subtle-fill-hover);
+}
+
+.win-subtle-btn:active {
+  background-color: var(--win-subtle-fill-pressed);
+}
+
 /* Tooltip (4px rule exception) */
 .win-tooltip {
   border-radius: var(--win-control-corner-radius);
   background-color: var(--win-acrylic-transient-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   border: 1px solid var(--win-surface-stroke-flyout);
+  color: var(--win-text-primary);
   box-shadow: var(--win-shadow-tooltip);
 }

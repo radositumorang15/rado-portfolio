@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { GITHUB_PROJECTS, INSTALLED_SKILLS, CATEGORY_HUES, InstalledSkill } from './data';
+import { GITHUB_PROJECTS, INSTALLED_SKILLS, CATEGORY_HUES } from './data';
 import { ExternalLink } from 'lucide-react';
 
 interface SkillsInstalledTabProps {
@@ -21,15 +21,23 @@ export const SkillsInstalledTab: React.FC<SkillsInstalledTabProps> = ({ onOpenPr
   return (
     <div className="flex flex-col gap-4">
       {/* 1. Filter Chips Row */}
-      <div className="flex flex-wrap items-center gap-1.5 text-xs text-white/60 pb-1">
-        <span className="font-medium mr-1 text-white/50">Used in GitHub:</span>
+      <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--win-text-secondary)] pb-1">
+        <span className="font-medium mr-1 text-[var(--win-text-tertiary)]">Used in GitHub:</span>
         <button
           onClick={() => setFilterProject(null)}
           className={`px-3 py-1 rounded-full text-xs transition-colors cursor-pointer border ${
             filterProject === null
-              ? 'bg-blue-600 border-blue-500 text-white font-semibold shadow-xs'
-              : 'bg-white/5 hover:bg-white/10 border-white/10 text-white/80'
+              ? 'border-transparent font-semibold shadow-xs'
+              : 'bg-[var(--win-control-fill-rest)] hover:bg-[var(--win-control-fill-hover)] border-[var(--win-control-stroke-default)] text-[var(--win-text-primary)]'
           }`}
+          style={
+            filterProject === null
+              ? {
+                  backgroundColor: 'var(--win-accent-default)',
+                  color: 'var(--win-text-on-accent)',
+                }
+              : undefined
+          }
         >
           All projects ({INSTALLED_SKILLS.length})
         </button>
@@ -41,9 +49,17 @@ export const SkillsInstalledTab: React.FC<SkillsInstalledTabProps> = ({ onOpenPr
               onClick={() => setFilterProject(isSelected ? null : id)}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition-colors cursor-pointer border ${
                 isSelected
-                  ? 'bg-blue-600 border-blue-500 text-white font-semibold shadow-xs'
-                  : 'bg-white/5 hover:bg-white/10 border-white/10 text-white/80'
+                  ? 'border-transparent font-semibold shadow-xs'
+                  : 'bg-[var(--win-control-fill-rest)] hover:bg-[var(--win-control-fill-hover)] border-[var(--win-control-stroke-default)] text-[var(--win-text-primary)]'
               }`}
+              style={
+                isSelected
+                  ? {
+                      backgroundColor: 'var(--win-accent-default)',
+                      color: 'var(--win-text-on-accent)',
+                    }
+                  : undefined
+              }
             >
               <span
                 style={{ backgroundColor: meta.color }}
@@ -62,7 +78,7 @@ export const SkillsInstalledTab: React.FC<SkillsInstalledTabProps> = ({ onOpenPr
           return (
             <div
               key={skill.name}
-              className="group grid grid-cols-[44px_1fr_auto] sm:grid-cols-[44px_1fr_auto_60px] gap-3.5 items-center p-2.5 rounded-xl border border-white/5 hover:border-white/15 bg-white/[0.03] hover:bg-white/[0.07] transition-all"
+              className="win-card group grid grid-cols-[44px_1fr_auto] sm:grid-cols-[44px_1fr_auto_60px] gap-3.5 items-center p-2.5 hover:bg-[var(--win-control-fill-hover)] transition-colors"
               style={{ animationDelay: `${i * 30}ms` }}
             >
               {/* 44x44 Monogram Icon */}
@@ -71,17 +87,17 @@ export const SkillsInstalledTab: React.FC<SkillsInstalledTabProps> = ({ onOpenPr
                   background: `linear-gradient(135deg, hsl(${hue.h} 75% 50%), hsl(${hue.h + 35} 70% 35%))`,
                   boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.3)',
                 }}
-                className="w-11 h-11 rounded-[12px] flex items-center justify-center font-mono font-bold text-sm text-white shrink-0 shadow-md"
+                className="w-11 h-11 rounded-[8px] flex items-center justify-center font-mono font-bold text-sm text-white shrink-0 shadow-sm"
               >
                 {getMonogram(skill.name)}
               </div>
 
               {/* Title & Info */}
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-white truncate m-0 leading-tight">
+                <p className="text-sm font-semibold text-[var(--win-text-primary)] truncate m-0 leading-tight">
                   {skill.name}
                 </p>
-                <p className="text-xs text-white/50 truncate m-0 mt-0.5">
+                <p className="text-xs text-[var(--win-text-secondary)] truncate m-0 mt-0.5">
                   {skill.category} &bull; Shipped since {skill.since} &bull; {skill.projects.length}{' '}
                   {skill.projects.length > 1 ? 'repos' : 'repo'}
                 </p>
@@ -96,7 +112,7 @@ export const SkillsInstalledTab: React.FC<SkillsInstalledTabProps> = ({ onOpenPr
                     <button
                       key={projId}
                       onClick={() => onOpenProject?.(meta.githubUrl, meta.name)}
-                      className="flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] bg-white/5 hover:bg-white/15 border border-white/10 text-white/90 transition-colors cursor-pointer"
+                      className="win-control flex items-center gap-1.5 px-2 py-0.5 text-[11px] cursor-pointer"
                       title={`View ${meta.name} on GitHub`}
                     >
                       <span
@@ -104,22 +120,27 @@ export const SkillsInstalledTab: React.FC<SkillsInstalledTabProps> = ({ onOpenPr
                         className="w-1.5 h-1.5 rounded-full shrink-0"
                       />
                       <span>{meta.name}</span>
-                      <ExternalLink size={9} className="opacity-40 group-hover:opacity-80" />
+                      <ExternalLink size={9} className="opacity-50 group-hover:opacity-90" />
                     </button>
                   );
                 })}
               </div>
 
               {/* Dots Rating Indicator (Desktop) */}
-              <div className="hidden sm:flex items-center justify-end gap-1" title={`${skill.projects.length} repositories`}>
+              <div
+                className="hidden sm:flex items-center justify-end gap-1"
+                title={`${skill.projects.length} repositories`}
+              >
                 {[0, 1, 2, 3, 4].map((dotIndex) => (
                   <span
                     key={dotIndex}
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      dotIndex < Math.min(skill.projects.length, 5)
-                        ? 'bg-blue-400 shadow-xs'
-                        : 'bg-white/15'
-                    }`}
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{
+                      backgroundColor:
+                        dotIndex < Math.min(skill.projects.length, 5)
+                          ? 'var(--win-accent-default)'
+                          : 'var(--win-divider-stroke)',
+                    }}
                   />
                 ))}
               </div>
@@ -130,4 +151,3 @@ export const SkillsInstalledTab: React.FC<SkillsInstalledTabProps> = ({ onOpenPr
     </div>
   );
 };
-

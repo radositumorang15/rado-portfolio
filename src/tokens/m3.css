@@ -10,14 +10,24 @@
   --shell-accent-soft: var(--m3-primary-container);
   --shell-radius-card: var(--m3-radius-card);
   --shell-radius-control: var(--m3-radius-pill);
+  font-family: var(--m3-font-family);
+}
+
+/* Android 16 QPR1 Live Blur Scrim (Quick Settings, App Drawer, Recents) */
+.m3-live-blur {
+  background-color: var(--m3-shade-scrim-blur);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  color: var(--m3-on-surface);
 }
 
 /* M3 Expressive Floating Toolbar */
 .m3-floating-toolbar {
-  height: 64px;
-  padding: 0 12px;
+  height: 60px;
+  padding: 0 10px;
   border-radius: var(--m3-radius-pill);
   background-color: var(--m3-surface-container-highest);
+  color: var(--m3-on-surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
@@ -36,6 +46,37 @@
 
 .m3-card-single {
   border-radius: var(--m3-radius-card);
+}
+
+/* M3 Expressive Spring Sheet & Drawer Animation */
+@keyframes m3ShadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-m3-shade {
+  animation: m3ShadeIn var(--m3-spring-default-spatial) both;
+}
+
+@keyframes m3DrawerUp {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-m3-drawer {
+  animation: m3DrawerUp var(--m3-spring-default-spatial) both;
 }
 
 /* M3 Scallop / Cookie Decorative Avatar Mask */

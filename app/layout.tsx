@@ -10,14 +10,14 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://radositumorang.netlify.app'),
   openGraph: {
     title: 'Rado Situmorang — Mobile Developer',
-    description: 'Interactive operating system portfolio featuring Windows 11 & Android 17 shells.',
+    description: 'Interactive operating system portfolio featuring Windows 11 & Android 16 (Material 3 Expressive) shells.',
     url: 'https://radositumorang.netlify.app',
     siteName: 'RadoOS Portfolio',
     locale: 'en_US',
     type: 'website',
   },
   icons: {
-    icon: '/favicon.ico',
+    icon: '/icon.svg',
   },
 };
 
@@ -47,11 +47,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0&display=swap"
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto+Flex:opsz,wdth,wght@8..144,75..125,300..800&display=swap"
         />
         <script
           dangerouslySetInnerHTML={{

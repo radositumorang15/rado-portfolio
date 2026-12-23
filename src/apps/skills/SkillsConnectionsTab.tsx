@@ -32,11 +32,11 @@ export const SkillsConnectionsTab: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-x-auto scrollbar-thin border border-white/10 rounded-xl bg-white/[0.02]">
+      <div className="overflow-x-auto scrollbar-thin border border-[var(--win-card-stroke-default)] rounded-[8px] bg-[var(--win-card-bg-default)]">
         <table className="w-full text-xs text-left border-collapse min-w-[680px]">
           <thead>
-            <tr className="border-b border-white/10 bg-white/5">
-              <th className="p-3 font-semibold text-white/70 w-44 sticky left-0 bg-[#23252a] z-10">
+            <tr className="border-b border-[var(--win-divider-stroke)] bg-[var(--win-card-bg-secondary)]">
+              <th className="p-3 font-semibold text-[var(--win-text-primary)] w-44 sticky left-0 bg-[var(--win-layer-bg)] z-10">
                 Technology / Skill
               </th>
               {projectKeys.map((key) => {
@@ -48,7 +48,9 @@ export const SkillsConnectionsTab: React.FC = () => {
                     onMouseEnter={() => setHoveredCol(key)}
                     onMouseLeave={() => setHoveredCol(null)}
                     className={`p-2.5 text-center font-medium transition-colors ${
-                      isColHl ? 'text-white bg-white/10' : 'text-white/60'
+                      isColHl
+                        ? 'text-[var(--win-text-primary)] bg-[var(--win-subtle-fill-hover)]'
+                        : 'text-[var(--win-text-secondary)]'
                     }`}
                   >
                     <div className="flex items-center justify-center gap-1">
@@ -71,11 +73,11 @@ export const SkillsConnectionsTab: React.FC = () => {
                   key={skill.name}
                   onMouseEnter={() => setHoveredRow(r)}
                   onMouseLeave={() => setHoveredRow(null)}
-                  className={`border-b border-white/5 transition-colors ${
-                    isRowHl ? 'bg-white/[0.08]' : 'hover:bg-white/[0.03]'
+                  className={`border-b border-[var(--win-divider-stroke)] transition-colors ${
+                    isRowHl ? 'bg-[var(--win-subtle-fill-hover)]' : 'hover:bg-[var(--win-subtle-fill-hover)]'
                   }`}
                 >
-                  <td className="p-2.5 font-medium text-white/90 sticky left-0 bg-[#23252a] z-10 whitespace-nowrap">
+                  <td className="p-2.5 font-medium text-[var(--win-text-primary)] sticky left-0 bg-[var(--win-layer-bg)] z-10 whitespace-nowrap">
                     {skill.name}
                   </td>
                   {projectKeys.map((colKey) => {
@@ -93,7 +95,7 @@ export const SkillsConnectionsTab: React.FC = () => {
                           setHoveredCol(null);
                         }}
                         className={`p-2.5 text-center transition-all ${
-                          isCellHl ? 'bg-white/15' : ''
+                          isCellHl ? 'bg-[var(--win-control-fill-hover)]' : ''
                         }`}
                       >
                         <div className="flex items-center justify-center">
@@ -101,12 +103,12 @@ export const SkillsConnectionsTab: React.FC = () => {
                             <span
                               style={{
                                 backgroundColor: meta.color,
-                                boxShadow: `0 0 10px ${meta.color}88`,
+                                boxShadow: `0 0 8px ${meta.color}66`,
                               }}
                               className="w-3.5 h-3.5 rounded-full inline-block transition-transform hover:scale-125"
                             />
                           ) : (
-                            <span className="w-2 h-2 rounded-full border border-white/20 inline-block opacity-40" />
+                            <span className="w-2 h-2 rounded-full border border-[var(--win-control-stroke-secondary)] inline-block opacity-45" />
                           )}
                         </div>
                       </td>
@@ -120,11 +122,13 @@ export const SkillsConnectionsTab: React.FC = () => {
       </div>
 
       {/* Dynamic Caption */}
-      <div className="p-3 rounded-lg bg-white/5 border border-white/5 text-xs text-white/70 flex items-center gap-2">
-        <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse shrink-0" />
+      <div className="win-card p-3 text-xs text-[var(--win-text-secondary)] flex items-center gap-2">
+        <span
+          className="w-2 h-2 rounded-full animate-pulse shrink-0"
+          style={{ backgroundColor: 'var(--win-accent-default)' }}
+        />
         <span className="leading-snug">{getCaption()}</span>
       </div>
     </div>
   );
 };
-

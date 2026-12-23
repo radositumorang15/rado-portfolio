@@ -20,69 +20,78 @@ export const WidgetBoard: React.FC<WidgetBoardProps> = ({ isOpen, onClose }) => 
 
   return (
     <div
-      className="fixed inset-0 z-[1000] bg-black/30 backdrop-blur-xs flex"
+      className="fixed inset-0 bottom-12 z-[1050] win-smoke-backdrop flex"
       onClick={onClose}
     >
       <div
-        className="glass-flyout w-[440px] max-w-[90vw] h-full m-3 p-5 text-white flex flex-col gap-4 overflow-y-auto animate-in slide-in-from-left duration-200"
+        className="win-acrylic w-[440px] max-w-[90vw] h-[calc(100%-24px)] m-3 p-5 rounded-[8px] flex flex-col gap-4 overflow-y-auto animate-win11-open"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between pb-2 border-b border-white/10">
+        <div className="flex items-center justify-between pb-2.5 border-b border-[var(--win-divider-stroke)]">
           <div className="flex items-center gap-2">
-            <Sparkles size={16} className="text-blue-400" />
-            <h2 className="text-sm font-semibold">RadoOS Widgets</h2>
+            <Sparkles size={16} style={{ color: 'var(--win-accent-default)' }} />
+            <h2 className="text-sm font-semibold text-[var(--win-text-primary)]">Widgets</h2>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-md text-white/50 hover:text-white hover:bg-white/10"
+            className="p-1.5 rounded-[4px] text-[var(--win-text-secondary)] hover:text-[var(--win-text-primary)] hover:bg-[var(--win-subtle-fill-hover)] cursor-pointer"
+            aria-label="Close widgets"
           >
-            <X size={16} />
+            <X size={15} />
           </button>
         </div>
 
         {/* Profile Card */}
-        <div className="p-4 rounded-xl bg-white/5 border border-white/10 flex flex-col gap-3">
+        <div className="win-card p-4 flex flex-col gap-3">
           <div className="flex items-center gap-3">
             <img
               src="/profile.jpeg"
               alt={profileData.name}
-              className="w-12 h-12 rounded-full object-cover border border-white/20 shadow-md shrink-0"
+              className="w-12 h-12 rounded-full object-cover border border-[var(--win-control-stroke-secondary)] shrink-0"
             />
             <div className="min-w-0">
-              <h3 className="text-sm font-semibold truncate">{profileData.name}</h3>
-              <p className="text-xs text-blue-400 truncate">{profileData.tagline.en}</p>
+              <h3 className="text-sm font-semibold text-[var(--win-text-primary)] truncate">
+                {profileData.name}
+              </h3>
+              <p className="text-xs font-medium truncate" style={{ color: 'var(--win-accent-text-primary)' }}>
+                {profileData.tagline.en}
+              </p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-white/70">
+          <div className="flex items-center gap-1.5 text-xs text-[var(--win-text-secondary)]">
             <MapPin size={12} />
             <span>{profileData.location.en}</span>
           </div>
-          <div className="flex items-center gap-2 pt-2 border-t border-white/10">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
-            <span className="text-xs text-emerald-400 font-medium">Open to Fulltime & Freelance</span>
+          <div className="flex items-center gap-2 pt-2 border-t border-[var(--win-divider-stroke)]">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-xs text-emerald-500 font-medium">Open to fulltime & freelance</span>
           </div>
         </div>
 
         {/* Latest Project Widget */}
-        <div className="p-4 rounded-xl bg-white/5 border border-white/10 flex flex-col gap-2">
+        <div className="win-card p-4 flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-white/70">Featured Project</span>
+            <span className="text-xs font-semibold text-[var(--win-text-secondary)]">Featured project</span>
             <button
               onClick={() => {
                 openWindow('projects');
                 onClose();
               }}
-              className="text-xs text-blue-400 flex items-center gap-1 hover:underline"
+              className="text-xs flex items-center gap-1 hover:underline cursor-pointer"
+              style={{ color: 'var(--win-accent-text-primary)' }}
             >
               <span>Explore</span>
               <ChevronRight size={12} />
             </button>
           </div>
-          <h4 className="text-sm font-semibold text-white">{latestProject.title}</h4>
-          <p className="text-xs text-white/60 line-clamp-2">{latestProject.summary.en}</p>
-          <div className="flex flex-wrap gap-1 mt-1">
+          <h4 className="text-sm font-semibold text-[var(--win-text-primary)]">{latestProject.title}</h4>
+          <p className="text-xs text-[var(--win-text-secondary)] line-clamp-2">{latestProject.summary.en}</p>
+          <div className="flex flex-wrap gap-1.5 mt-1">
             {latestProject.stack.slice(0, 3).map((s) => (
-              <span key={s} className="px-2 py-0.5 rounded text-[10px] bg-white/10 text-white/80">
+              <span
+                key={s}
+                className="px-2 py-0.5 rounded-[4px] text-[11px] bg-[var(--win-control-fill-rest)] border border-[var(--win-control-stroke-default)] text-[var(--win-text-primary)]"
+              >
                 {s}
               </span>
             ))}
@@ -90,24 +99,25 @@ export const WidgetBoard: React.FC<WidgetBoardProps> = ({ isOpen, onClose }) => 
         </div>
 
         {/* Experience Summary Widget */}
-        <div className="p-4 rounded-xl bg-white/5 border border-white/10 flex flex-col gap-2">
+        <div className="win-card p-4 flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-white/70">Active Roles</span>
+            <span className="text-xs font-semibold text-[var(--win-text-secondary)]">Active role</span>
             <button
               onClick={() => {
                 openWindow('experience');
                 onClose();
               }}
-              className="text-xs text-blue-400 flex items-center gap-1 hover:underline"
+              className="text-xs flex items-center gap-1 hover:underline cursor-pointer"
+              style={{ color: 'var(--win-accent-text-primary)' }}
             >
               <span>Timeline</span>
               <ChevronRight size={12} />
             </button>
           </div>
-          <div className="flex items-center gap-2">
-            <Briefcase size={14} className="text-blue-400 shrink-0" />
-            <div className="text-xs">
-              <strong className="text-white">Programmer</strong> at CV Mariban Indonesia
+          <div className="flex items-center gap-2 text-xs text-[var(--win-text-primary)]">
+            <Briefcase size={14} style={{ color: 'var(--win-accent-default)' }} className="shrink-0" />
+            <div>
+              <span className="font-semibold">Programmer</span> at CV Mariban Indonesia
             </div>
           </div>
         </div>

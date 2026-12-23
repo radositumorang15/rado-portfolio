@@ -19,10 +19,6 @@ export const Palette: React.FC<PaletteProps> = ({ isOpen, onClose }) => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        if (isOpen) onClose();
-      }
       if (e.key === 'Escape' && isOpen) {
         onClose();
       }
@@ -38,80 +34,64 @@ export const Palette: React.FC<PaletteProps> = ({ isOpen, onClose }) => {
     onClose();
   };
 
+  const itemCls =
+    'flex items-center gap-2 p-2 rounded-[4px] text-[var(--win-text-primary)] hover:bg-[var(--win-subtle-fill-hover)] data-[selected=true]:bg-[var(--win-subtle-fill-hover)] cursor-pointer transition-colors';
+
   return (
     <div
-      className="fixed inset-0 z-[1100] flex justify-center items-start pt-[12vh] bg-black/40 backdrop-blur-sm"
+      className="fixed inset-0 z-[1150] flex justify-center items-start pt-[12vh] win-smoke-backdrop"
       onClick={onClose}
     >
       <div
-        className="glass-flyout w-[560px] max-w-[92vw] overflow-hidden text-white shadow-2xl animate-in fade-in zoom-in-95 duration-150"
+        className="win-acrylic w-[560px] max-w-[92vw] rounded-[8px] overflow-hidden animate-win11-open"
         onClick={(e) => e.stopPropagation()}
       >
         <Command className="w-full flex flex-col">
-          <div className="flex items-center gap-2.5 px-4 h-12 border-b border-white/10">
-            <Search size={16} className="text-white/50" />
+          <div className="flex items-center gap-2.5 px-4 h-12 border-b border-[var(--win-divider-stroke)]">
+            <Search size={16} className="text-[var(--win-text-secondary)]" />
             <Command.Input
               autoFocus
-              placeholder="Type a command, app, or game to search..."
-              className="w-full bg-transparent border-none outline-none text-sm text-white placeholder-white/40"
+              placeholder="Search apps, projects, settings, or commands..."
+              className="w-full bg-transparent border-none outline-none text-sm text-[var(--win-text-primary)] placeholder:text-[var(--win-text-tertiary)]"
             />
           </div>
 
           <Command.List className="max-h-[360px] overflow-y-auto p-2 flex flex-col gap-1 text-xs">
-            <Command.Empty className="p-4 text-center text-white/50">No results found.</Command.Empty>
+            <Command.Empty className="p-4 text-center text-[var(--win-text-secondary)]">
+              No results found.
+            </Command.Empty>
 
-            <Command.Group heading="Applications & Games" className="px-2 py-1 text-[11px] font-semibold text-white/40">
-              <Command.Item
-                onSelect={() => handleSelectApp('pinball')}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
-              >
-                <span>Cyber Cadet Pinball (Arcade Game)</span>
-              </Command.Item>
-              <Command.Item
-                onSelect={() => handleSelectApp('snaxia')}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
-              >
-                <span>Snaxia (Retro-Modern Snake)</span>
-              </Command.Item>
-              <Command.Item
-                onSelect={() => handleSelectApp('about')}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
-              >
+            <Command.Group heading="Applications & Games" className="px-2 py-1 text-[11px] font-semibold text-[var(--win-text-secondary)]">
+              <Command.Item onSelect={() => handleSelectApp('about')} className={itemCls}>
                 <span>About Me</span>
               </Command.Item>
-              <Command.Item
-                onSelect={() => handleSelectApp('projects')}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
-              >
-                <span>Projects Showcase</span>
+              <Command.Item onSelect={() => handleSelectApp('projects')} className={itemCls}>
+                <span>File Explorer — Projects</span>
               </Command.Item>
-              <Command.Item
-                onSelect={() => handleSelectApp('experience')}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
-              >
+              <Command.Item onSelect={() => handleSelectApp('experience')} className={itemCls}>
                 <span>Work Experience</span>
               </Command.Item>
-              <Command.Item
-                onSelect={() => handleSelectApp('skills')}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
-              >
+              <Command.Item onSelect={() => handleSelectApp('skills')} className={itemCls}>
                 <span>Technical Skills</span>
               </Command.Item>
-              <Command.Item
-                onSelect={() => handleSelectApp('terminal')}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
-              >
-                <span>RadoOS Terminal</span>
+              <Command.Item onSelect={() => handleSelectApp('terminal')} className={itemCls}>
+                <span>Windows Terminal</span>
               </Command.Item>
-              <Command.Item
-                onSelect={() => handleSelectApp('androidstudio')}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
-              >
+              <Command.Item onSelect={() => handleSelectApp('androidstudio')} className={itemCls}>
                 <span>Android Studio (Mobile Projects)</span>
+              </Command.Item>
+              <Command.Item onSelect={() => handleSelectApp('settings')} className={itemCls}>
+                <span>Settings</span>
+              </Command.Item>
+              <Command.Item onSelect={() => handleSelectApp('pinball')} className={itemCls}>
+                <span>Cyber Cadet Pinball</span>
+              </Command.Item>
+              <Command.Item onSelect={() => handleSelectApp('snaxia')} className={itemCls}>
+                <span>Snaxia</span>
               </Command.Item>
             </Command.Group>
 
-            <Command.Group heading="Projects" className="px-2 py-1 text-[11px] font-semibold text-white/40 mt-1">
+            <Command.Group heading="Projects" className="px-2 py-1 text-[11px] font-semibold text-[var(--win-text-secondary)] mt-1">
               {projectsData.map((p) => (
                 <Command.Item
                   key={p.slug}
@@ -119,22 +99,16 @@ export const Palette: React.FC<PaletteProps> = ({ isOpen, onClose }) => {
                     openWindow('projects');
                     onClose();
                   }}
-                  className="flex items-center justify-between p-2 rounded-lg hover:bg-white/10 cursor-pointer"
+                  className={`${itemCls} justify-between`}
                 >
                   <span>{p.title}</span>
-                  <span className="text-[10px] text-white/40">{p.stack[0]}</span>
+                  <span className="text-[10px] text-[var(--win-text-tertiary)]">{p.stack[0]}</span>
                 </Command.Item>
               ))}
             </Command.Group>
 
-            <Command.Group heading="Quick Actions" className="px-2 py-1 text-[11px] font-semibold text-white/40 mt-1">
-              <Command.Item
-                onSelect={() => {
-                  openWindow('resume');
-                  onClose();
-                }}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
-              >
+            <Command.Group heading="Quick Actions" className="px-2 py-1 text-[11px] font-semibold text-[var(--win-text-secondary)] mt-1">
+              <Command.Item onSelect={() => handleSelectApp('resume')} className={itemCls}>
                 <Download size={13} />
                 <span>Download Resume (CV PDF)</span>
               </Command.Item>
@@ -143,29 +117,29 @@ export const Palette: React.FC<PaletteProps> = ({ isOpen, onClose }) => {
                   setTheme('light');
                   onClose();
                 }}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
+                className={itemCls}
               >
                 <Sun size={13} />
-                <span>Toggle Light Theme</span>
+                <span>Switch to Light theme</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => {
                   setTheme('dark');
                   onClose();
                 }}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
+                className={itemCls}
               >
                 <Moon size={13} />
-                <span>Toggle Dark Theme</span>
+                <span>Switch to Dark theme</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => {
                   window.location.href = '/classic';
                 }}
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-white/10 cursor-pointer"
+                className={itemCls}
               >
                 <Monitor size={13} />
-                <span>Switch to Classic View</span>
+                <span>Switch to Classic view</span>
               </Command.Item>
             </Command.Group>
           </Command.List>

@@ -28,7 +28,7 @@ export const PixelAboutView: React.FC = () => {
             <span className="px-2 py-0.5 rounded-full bg-black/20 text-[10px] font-semibold">
               Pixel 10 Pro
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-[#81C995]/30 text-emerald-300 text-[10px] font-bold">
+            <span className="px-2 py-0.5 rounded-full bg-[var(--m3-surface)]/85 text-[var(--m3-on-surface)] text-[10px] font-bold">
               GPA {profileData.education.gpa}
             </span>
           </div>
@@ -101,7 +101,7 @@ export const PixelAboutView: React.FC = () => {
             onClick={() => handleOpenSocial(profileData.github)}
             className="flex items-center gap-2.5 p-3 rounded-[16px] bg-[var(--m3-surface-container)] hover:bg-[var(--m3-surface-container-high)] text-left transition-colors active:scale-98 cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[var(--m3-secondary-container)] text-[var(--m3-on-secondary-container)] flex items-center justify-center shrink-0">
               <span className="material-symbols-rounded text-[18px]">code</span>
             </div>
             <div className="min-w-0">

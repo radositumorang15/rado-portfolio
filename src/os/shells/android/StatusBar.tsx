@@ -4,9 +4,19 @@ import React, { useState, useEffect } from 'react';
 
 interface StatusBarProps {
   onPullDownShade?: () => void;
+  isWifi?: boolean;
+  isBt?: boolean;
+  isSaver?: boolean;
+  hasLiveUpdate?: boolean;
 }
 
-export const StatusBar: React.FC<StatusBarProps> = ({ onPullDownShade }) => {
+export const StatusBar: React.FC<StatusBarProps> = ({
+  onPullDownShade,
+  isWifi = true,
+  isBt = true,
+  isSaver = false,
+  hasLiveUpdate = true,
+}) => {
   const [timeStr, setTimeStr] = useState<string>('');
 
   useEffect(() => {
@@ -29,87 +39,108 @@ export const StatusBar: React.FC<StatusBarProps> = ({ onPullDownShade }) => {
 
   return (
     <header
-      className="relative z-20 flex items-center justify-between px-5 h-7 shrink-0 text-xs text-[var(--m3-on-surface)] select-none cursor-pointer transition-colors hover:bg-white/[0.03]"
+      className="relative z-20 flex items-center justify-between px-5 h-9 shrink-0 text-[var(--m3-on-surface)] select-none cursor-pointer transition-colors"
       onClick={onPullDownShade}
       title="Pull down for Quick Settings"
     >
-      {/* 1. PIXEL TIME (Google Sans / Medium 500, Optical Alignment) */}
-      <span className="font-medium text-[12px] tracking-tight text-[var(--m3-on-surface)]">
-        {timeStr || '17:34'}
-      </span>
-
-      {/* 2. PIXEL CENTER PUNCH-HOLE CAMERA CUTOUT (Exact 11px with Lens Reflection) */}
-      <div className="absolute left-1/2 -translate-x-1/2 w-[11px] h-[11px] rounded-full bg-black ring-[1px] ring-white/10 shadow-inner flex items-center justify-center pointer-events-none">
-        <div className="w-[3px] h-[3px] rounded-full bg-[#111827]/80" />
+      {/* Left: Time + Android 16 QPR1 Live Update Chip */}
+      <div className="flex items-center gap-2">
+        <span className="font-semibold text-[13px] tracking-tight tabular-nums">
+          {timeStr || '17:34'}
+        </span>
+        {hasLiveUpdate && (
+          <span
+            className="inline-flex items-center gap-1 px-1.5 h-[18px] rounded-full text-[9px] font-bold tracking-tight"
+            style={{
+              backgroundColor: 'var(--m3-primary)',
+              color: 'var(--m3-on-primary)',
+            }}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+            <span>OPEN</span>
+          </span>
+        )}
       </div>
 
-      {/* 3. OFFICIAL ANDROID SYSTEMUI STATUS ICONS (Precise 13-14px Optical Geometry) */}
-      <div className="flex items-center gap-1.5 text-[var(--m3-on-surface)]">
-        {/* Cellular Signal Icon (AOSP 4-bar ramp geometry) */}
-        <svg
-          width="13"
-          height="13"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          className="shrink-0 opacity-90"
-          aria-label="Cellular signal full"
-        >
-          <path d="M2.4 20.6L19.4 3.6C20.1 2.9 21.3 3.4 21.3 4.4V20.5C21.3 21.3 20.7 22 19.9 22H3.8C2.8 22 2.3 20.8 2.4 20.6Z" />
-        </svg>
+      {/* Center: Pixel Front Camera Punch-Hole */}
+      <div className="absolute left-1/2 -translate-x-1/2 w-[15px] h-[15px] rounded-full bg-black ring-1 ring-white/15 shadow-inner flex items-center justify-center pointer-events-none">
+        <div className="w-[5px] h-[5px] rounded-full bg-[#1e293b]/90" />
+      </div>
 
-        {/* Wi-Fi Icon (Official Android SystemUI Solid Wedge Geometry) */}
+      {/* Right: Android 16 QPR1 Material 3 Expressive Status Icons */}
+      <div className="flex items-center gap-1.5">
+        {/* Bluetooth indicator when active */}
+        {isBt && (
+          <svg
+            width="10"
+            height="12"
+            viewBox="0 0 12 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="opacity-85 shrink-0"
+            aria-label="Bluetooth active"
+          >
+            <path d="M3 4.5L9 10.5L6 13.5V2.5L9 5.5L3 11.5" />
+          </svg>
+        )}
+
+        {/* New Android 16 QPR1 Segmented Wi-Fi Icon */}
+        {isWifi && (
+          <svg
+            width="14"
+            height="12"
+            viewBox="0 0 20 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            className="shrink-0"
+            aria-label="Wi-Fi connected"
+          >
+            <path d="M2 5.8C6.6 1.8 13.4 1.8 18 5.8" />
+            <path d="M5.2 9.2C7.9 6.8 12.1 6.8 14.8 9.2" />
+            <circle cx="10" cy="13" r="1.5" fill="currentColor" stroke="none" />
+          </svg>
+        )}
+
+        {/* New Android 16 QPR1 Segmented 4-Bar Cellular Signal */}
         <svg
           width="14"
-          height="11"
-          viewBox="0 0 24 19"
+          height="12"
+          viewBox="0 0 16 12"
           fill="currentColor"
-          className="shrink-0 opacity-90"
-          aria-label="Wi-Fi connected"
+          className="shrink-0"
+          aria-label="5G signal full"
         >
-          <path d="M12 3.5C7.5 3.5 3.39 5.3 0.29 8.24C-0.1 8.62 -0.1 9.25 0.29 9.63L11.29 20.63C11.68 21.02 12.31 21.02 12.7 20.63L23.7 9.63C24.1 9.25 24.1 8.62 23.71 8.24C20.61 5.3 16.5 3.5 12 3.5Z" />
+          <rect x="0.5" y="8" width="2.6" height="4" rx="1" />
+          <rect x="4.5" y="5.5" width="2.6" height="6.5" rx="1" />
+          <rect x="8.5" y="3" width="2.6" height="9" rx="1" />
+          <rect x="12.5" y="0.5" width="2.6" height="11.5" rx="1" />
         </svg>
 
-        {/* Battery Container & Percentage (Android 15/16 Horizontal Capsule Spec) */}
-        <div className="flex items-center gap-1 ml-0.5">
-          <span className="text-[11px] font-medium leading-none tracking-tight text-[var(--m3-on-surface)]">
-            88%
-          </span>
-          <svg
-            width="20"
-            height="10"
-            viewBox="0 0 22 11"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="shrink-0 text-[var(--m3-on-surface)]"
-            aria-label="Battery 88%"
+        {/* New Android 16 QPR1 Solid Horizontal Battery Capsule with Percentage Inside */}
+        <div className="flex items-center ml-0.5" aria-label="Battery 88%">
+          <div
+            className="relative h-[13px] w-[24px] rounded-[4px] flex items-center justify-center overflow-hidden"
+            style={{
+              backgroundColor: isSaver ? '#F59E0B' : 'var(--m3-on-surface)',
+              color: isSaver ? '#000000' : 'var(--m3-surface)',
+            }}
           >
-            {/* Outer Capsule Border */}
-            <rect
-              x="0.6"
-              y="0.6"
-              width="18"
-              height="9.8"
-              rx="2.4"
-              stroke="currentColor"
-              strokeWidth="1.2"
-            />
-            {/* Cathode Terminal Cap */}
-            <path
-              d="M20.2 3.8C20.8 4.1 20.8 6.9 20.2 7.2"
-              stroke="currentColor"
-              strokeWidth="1.2"
-              strokeLinecap="round"
-            />
-            {/* Inner Charge Level (~88%) */}
-            <rect
-              x="2.2"
-              y="2.2"
-              width="13.5"
-              height="6.6"
-              rx="1.2"
-              fill="currentColor"
-            />
-          </svg>
+            <span className="text-[8.5px] font-extrabold leading-none tracking-tighter tabular-nums">
+              88
+            </span>
+          </div>
+          <div
+            className="w-[2px] h-[6px] rounded-r-[1.5px] ml-[1px]"
+            style={{
+              backgroundColor: isSaver ? '#F59E0B' : 'var(--m3-on-surface)',
+              opacity: 0.75,
+            }}
+          />
         </div>
       </div>
     </header>

@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { usePrefsStore } from '../../../store/prefs';
+import { getAccentPreset } from '../../../lib/colors';
 import './pixelAnimate.css';
 
 interface PixelWallpaperProps {
@@ -8,6 +10,11 @@ interface PixelWallpaperProps {
 }
 
 export const PixelWallpaper: React.FC<PixelWallpaperProps> = ({ reducedMotion = false }) => {
+  const accent = usePrefsStore((s) => s.accent);
+  const resolvedTheme = usePrefsStore((s) => s.resolvedTheme);
+  const preset = getAccentPreset(accent);
+  const isLight = resolvedTheme === 'light';
+
   const containerRef = useRef<HTMLDivElement>(null);
   const rafId = useRef<number | null>(null);
 
@@ -30,7 +37,6 @@ export const PixelWallpaper: React.FC<PixelWallpaperProps> = ({ reducedMotion = 
     };
 
     const loop = () => {
-      // Smooth interpolation for silky 60/120fps gyro and mouse parallax
       currentPx += (targetPx - currentPx) * 0.08;
       if (containerRef.current) {
         containerRef.current.style.setProperty('--px', currentPx.toFixed(3));
@@ -56,21 +62,46 @@ export const PixelWallpaper: React.FC<PixelWallpaperProps> = ({ reducedMotion = 
         reducedMotion ? 'pixel-saver' : ''
       }`}
     >
-      {/* 1. Iconic Dynamic SVG Emerald Live Waves */}
-      <div className="pixel-wall">
+      {/* Monet-Synced Dynamic Pixel Live Waves */}
+      <div
+        className="pixel-wall transition-all duration-700"
+        style={{
+          background: isLight
+            ? `linear-gradient(170deg, color-mix(in srgb, ${preset.wallWaves[2]} 32%, #ffffff) 0%, color-mix(in srgb, ${preset.wallWaves[0]} 22%, #eef2f8) 100%)`
+            : `linear-gradient(170deg, ${preset.wallBg[0]} 0%, ${preset.wallBg[1]} 100%)`,
+        }}
+      >
         <svg viewBox="0 0 400 860" preserveAspectRatio="none">
-          <path d="M0 190C120 120 220 300 400 210V860H0Z" fill="#2c6a4e" />
+          <path
+            d="M0 190C120 120 220 300 400 210V860H0Z"
+            fill={preset.wallWaves[0]}
+            opacity={isLight ? 0.32 : 0.95}
+          />
         </svg>
         <svg viewBox="0 0 400 860" preserveAspectRatio="none">
-          <path d="M0 430C150 340 230 540 400 430V860H0Z" fill="#3f8a68" opacity="0.92" />
+          <path
+            d="M0 430C150 340 230 540 400 430V860H0Z"
+            fill={preset.wallWaves[1]}
+            opacity={isLight ? 0.36 : 0.9}
+          />
         </svg>
         <svg viewBox="0 0 400 860" preserveAspectRatio="none">
-          <path d="M0 650C120 590 270 730 400 610V860H0Z" fill="#57ab84" opacity="0.88" />
+          <path
+            d="M0 650C120 590 270 730 400 610V860H0Z"
+            fill={preset.wallWaves[2]}
+            opacity={isLight ? 0.42 : 0.85}
+          />
         </svg>
       </div>
 
-      {/* 2. Ambient Contrast Vignette */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/65 pointer-events-none" />
+      {/* Subtle Adaptive Contrast Scrim */}
+      <div
+        className={`absolute inset-0 pointer-events-none transition-colors duration-500 ${
+          isLight
+            ? 'bg-gradient-to-b from-white/30 via-transparent to-white/40'
+            : 'bg-gradient-to-b from-black/35 via-transparent to-black/60'
+        }`}
+      />
     </div>
   );
 };

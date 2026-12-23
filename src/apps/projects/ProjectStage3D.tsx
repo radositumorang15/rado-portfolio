@@ -19,10 +19,15 @@ export const ProjectStage3D: React.FC<ProjectStage3DProps> = ({
 }) => {
   return (
     <div className="stage-3d flex flex-col justify-between p-4 min-h-[300px]">
-      <p className="text-center text-xs text-white/50 tracking-wide z-10 m-0">
+      <p className="text-center text-xs text-[var(--win-text-secondary)] tracking-wide z-10 m-0">
         Click file card or press{' '}
-        <kbd className="px-1.5 py-0.5 bg-white/10 rounded font-mono text-[10px]">←</kbd>{' '}
-        <kbd className="px-1.5 py-0.5 bg-white/10 rounded font-mono text-[10px]">→</kbd> to browse
+        <kbd className="px-1.5 py-0.5 bg-[var(--win-control-fill-rest)] border border-[var(--win-control-stroke-default)] text-[var(--win-text-primary)] rounded-[4px] font-mono text-[10px]">
+          ←
+        </kbd>{' '}
+        <kbd className="px-1.5 py-0.5 bg-[var(--win-control-fill-rest)] border border-[var(--win-control-stroke-default)] text-[var(--win-text-primary)] rounded-[4px] font-mono text-[10px]">
+          →
+        </kbd>{' '}
+        to browse
       </p>
 
       {/* 3D Pocket Back Plate */}

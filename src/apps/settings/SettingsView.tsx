@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Moon, Sun, Monitor, Smartphone, Globe, EyeOff, Layout } from 'lucide-react';
+import { Moon, Sun, Monitor, Smartphone, Globe, Layout, Palette as PaletteIcon, Sliders } from 'lucide-react';
+import { ACCENT_PRESETS } from '../../lib/colors';
 
 interface SettingsViewProps {
   theme: 'system' | 'light' | 'dark';
@@ -18,6 +19,33 @@ interface SettingsViewProps {
   onDockAutoHideChange?: (ah: boolean) => void;
 }
 
+const WinToggleSwitch: React.FC<{
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+}> = ({ checked, onChange, label }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={checked}
+    aria-label={label}
+    onClick={() => onChange(!checked)}
+    className={`relative w-10 h-5 rounded-full border transition-colors flex items-center px-[3px] cursor-pointer shrink-0 ${
+      checked
+        ? 'border-transparent justify-end'
+        : 'bg-transparent border-[var(--win-text-secondary)] hover:bg-[var(--win-subtle-fill-hover)] justify-start'
+    }`}
+    style={checked ? { backgroundColor: 'var(--win-accent-default)' } : undefined}
+  >
+    <span
+      className="w-3 h-3 rounded-full transition-transform"
+      style={{
+        backgroundColor: checked ? 'var(--win-text-on-accent)' : 'var(--win-text-secondary)',
+      }}
+    />
+  </button>
+);
+
 export const SettingsView: React.FC<SettingsViewProps> = ({
   theme,
   shell,
@@ -33,153 +61,217 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onDockAutoHideChange,
 }) => {
   return (
-    <div className="p-6 max-w-3xl mx-auto flex flex-col gap-6 text-[var(--rn-text)]">
-      <div className="pb-4 border-b border-[var(--rn-border)]">
-        <h1 className="text-xl font-bold">Settings & Personalization</h1>
-        <p className="text-xs text-[var(--rn-text-muted)]">Configure RadoOS appearance, shell metaphors, and preferences</p>
-      </div>
-
-      {/* Theme */}
-      <div className="p-4 rounded-[var(--rn-radius-card)] bg-[var(--rn-surface-alt)] border border-[var(--rn-border)] flex flex-col gap-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--rn-text-muted)]">Appearance Theme</h2>
-        <div className="grid grid-cols-3 gap-3">
-          {(['system', 'light', 'dark'] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => onThemeChange?.(t)}
-              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-[var(--rn-radius-control)] text-xs capitalize border transition-all ${
-                theme === t
-                  ? 'bg-[var(--rn-accent)] text-[var(--rn-on-accent)] font-semibold border-[var(--rn-accent)] shadow-xs'
-                  : 'bg-[var(--rn-surface)] text-[var(--rn-text)] border-[var(--rn-border)] hover:bg-[var(--rn-accent-soft)]'
-              }`}
-            >
-              {t === 'light' ? <Sun size={14} /> : t === 'dark' ? <Moon size={14} /> : <Monitor size={14} />}
-              <span>{t}</span>
-            </button>
-          ))}
+    <div className="flex h-full w-full text-[var(--win-text-primary)]">
+      {/* WinUI 3 Settings Left Navigation Pane */}
+      <aside className="w-52 p-3 hidden md:flex flex-col gap-1 shrink-0">
+        <div className="px-2.5 py-2 text-xs font-semibold text-[var(--win-text-secondary)]">
+          Settings
         </div>
-      </div>
-
-      {/* Accent Color Palette */}
-      <div className="p-4 rounded-[var(--rn-radius-card)] bg-[var(--rn-surface-alt)] border border-[var(--rn-border)] flex flex-col gap-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--rn-text-muted)]">Accent Color (Dynamic Tokens)</h2>
-        <div className="flex flex-wrap gap-2.5">
-          {[
-            { id: 'blue', color: '#0B57D0', label: 'Blue' },
-            { id: 'emerald', color: '#10B981', label: 'Emerald' },
-            { id: 'purple', color: '#7C3AED', label: 'Violet' },
-            { id: 'amber', color: '#D97706', label: 'Amber' },
-            { id: 'rose', color: '#E11D48', label: 'Rose' },
-            { id: 'cyan', color: '#0891B2', label: 'Cyan' },
-          ].map((c) => (
-            <button
-              key={c.id}
-              onClick={() => onAccentChange?.(c.id)}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-                accent === c.id
-                  ? 'border-white ring-2 ring-white/30 bg-white/10'
-                  : 'border-white/10 hover:bg-white/5'
-              }`}
-            >
-              <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: c.color }} />
-              <span>{c.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Shell Metaphor */}
-      <div className="p-4 rounded-[var(--rn-radius-card)] bg-[var(--rn-surface-alt)] border border-[var(--rn-border)] flex flex-col gap-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--rn-text-muted)]">OS Shell Interface</h2>
-        <div className="grid grid-cols-3 gap-3">
-          {(['auto', 'windows', 'android'] as const).map((s) => (
-            <button
-              key={s}
-              onClick={() => onShellChange?.(s)}
-              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-[var(--rn-radius-control)] text-xs capitalize border transition-all ${
-                shell === s
-                  ? 'bg-[var(--rn-accent)] text-[var(--rn-on-accent)] font-semibold border-[var(--rn-accent)] shadow-xs'
-                  : 'bg-[var(--rn-surface)] text-[var(--rn-text)] border-[var(--rn-border)] hover:bg-[var(--rn-accent-soft)]'
-              }`}
-            >
-              {s === 'android' ? <Smartphone size={14} /> : <Layout size={14} />}
-              <span>{s === 'auto' ? 'Auto (Device)' : s === 'windows' ? 'Windows 11' : 'Android 17'}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Language */}
-      <div className="p-4 rounded-[var(--rn-radius-card)] bg-[var(--rn-surface-alt)] border border-[var(--rn-border)] flex flex-col gap-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--rn-text-muted)]">Display Language</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={() => onLanguageChange?.('en')}
-            className={`flex items-center justify-center gap-2 py-2 px-3 rounded-[var(--rn-radius-control)] text-xs border transition-all ${
-              language === 'en'
-                ? 'bg-[var(--rn-accent)] text-[var(--rn-on-accent)] font-semibold border-[var(--rn-accent)] shadow-xs'
-                : 'bg-[var(--rn-surface)] text-[var(--rn-text)] border-[var(--rn-border)] hover:bg-[var(--rn-accent-soft)]'
-            }`}
-          >
-            <Globe size={14} />
-            <span>English (Default)</span>
-          </button>
-          <button
-            onClick={() => onLanguageChange?.('id')}
-            className={`flex items-center justify-center gap-2 py-2 px-3 rounded-[var(--rn-radius-control)] text-xs border transition-all ${
-              language === 'id'
-                ? 'bg-[var(--rn-accent)] text-[var(--rn-on-accent)] font-semibold border-[var(--rn-accent)] shadow-xs'
-                : 'bg-[var(--rn-surface)] text-[var(--rn-text)] border-[var(--rn-border)] hover:bg-[var(--rn-accent-soft)]'
-            }`}
-          >
-            <Globe size={14} />
-            <span>Bahasa Indonesia</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Toggles */}
-      <div className="p-4 rounded-[var(--rn-radius-card)] bg-[var(--rn-surface-alt)] border border-[var(--rn-border)] flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-xs font-semibold">Reduce Motion</h3>
-            <p className="text-[11px] text-[var(--rn-text-muted)]">Disable spring animations for instant transitions</p>
-          </div>
-          <input
-            type="checkbox"
-            checked={reduceMotion}
-            onChange={(e) => onReduceMotionChange?.(e.target.checked)}
-            className="w-4 h-4 cursor-pointer accent-[var(--rn-accent)]"
+        <button className="relative flex items-center gap-2.5 h-9 px-3 rounded-[4px] text-xs bg-[var(--win-subtle-fill-hover)] font-semibold text-[var(--win-text-primary)] text-left cursor-pointer">
+          <span
+            className="absolute left-0 w-[3px] h-4 rounded-full"
+            style={{ backgroundColor: 'var(--win-accent-default)' }}
           />
+          <PaletteIcon size={14} style={{ color: 'var(--win-accent-default)' }} />
+          <span>Personalization</span>
+        </button>
+        <div className="flex items-center gap-2.5 h-9 px-3 rounded-[4px] text-xs text-[var(--win-text-secondary)]">
+          <Sliders size={14} />
+          <span>System &amp; Shell</span>
         </div>
+      </aside>
 
-        <div className="flex items-center justify-between pt-3 border-t border-[var(--rn-border)]">
-          <div>
-            <h3 className="text-xs font-semibold">Dock Auto-Hide</h3>
-            <p className="text-[11px] text-[var(--rn-text-muted)]">Hide dock when a window is maximized</p>
+      {/* Main Content Layer */}
+      <main className="flex-1 bg-[var(--win-layer-bg)] md:rounded-tl-[8px] border-t md:border-l border-[var(--win-card-stroke-default)] p-6 overflow-y-auto">
+        <div className="max-w-2xl flex flex-col gap-3">
+          <div className="mb-2">
+            <h1 className="text-xl font-semibold text-[var(--win-text-primary)]">Personalization</h1>
+            <p className="text-xs text-[var(--win-text-secondary)] mt-0.5">
+              Configure Windows 11 &amp; Android 16 theme, accent color, and accessibility preferences
+            </p>
           </div>
-          <input
-            type="checkbox"
-            checked={dockAutoHide}
-            onChange={(e) => onDockAutoHideChange?.(e.target.checked)}
-            className="w-4 h-4 cursor-pointer accent-[var(--rn-accent)]"
-          />
-        </div>
-      </div>
 
-      {/* Classic View link */}
-      <div className="p-4 rounded-[var(--rn-radius-card)] bg-[var(--rn-surface-alt)] border border-[var(--rn-border)] flex items-center justify-between">
-        <div>
-          <h3 className="text-xs font-semibold">Prefer a Standard Portfolio?</h3>
-          <p className="text-[11px] text-[var(--rn-text-muted)]">Access all CV information on a clean single-page layout</p>
+          {/* Theme */}
+          <div className="win-card p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-xs font-semibold text-[var(--win-text-primary)]">Choose your mode</h2>
+                <p className="text-[11px] text-[var(--win-text-secondary)]">Switch between Light, Dark, or System default</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {(['system', 'light', 'dark'] as const).map((t) => {
+                const active = theme === t;
+                return (
+                  <button
+                    key={t}
+                    onClick={() => onThemeChange?.(t)}
+                    className={`flex items-center justify-center gap-2 py-2 px-3 rounded-[4px] text-xs capitalize border transition-colors cursor-pointer ${
+                      active
+                        ? 'border-transparent font-semibold'
+                        : 'win-control'
+                    }`}
+                    style={
+                      active
+                        ? {
+                            backgroundColor: 'var(--win-accent-default)',
+                            color: 'var(--win-text-on-accent)',
+                          }
+                        : undefined
+                    }
+                  >
+                    {t === 'light' ? <Sun size={14} /> : t === 'dark' ? <Moon size={14} /> : <Monitor size={14} />}
+                    <span>{t}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Accent Color Palette */}
+          <div className="win-card p-4 flex flex-col gap-3">
+            <div>
+              <h2 className="text-xs font-semibold text-[var(--win-text-primary)]">Accent color</h2>
+              <p className="text-[11px] text-[var(--win-text-secondary)]">
+                Updates Windows 11 Fluent accent &amp; Android 16 Material You Monet palette
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {ACCENT_PRESETS.map((c) => {
+                const active = accent === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => onAccentChange?.(c.id)}
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-[4px] text-xs border transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[var(--win-accent-default)] bg-[var(--win-accent-soft)] font-semibold text-[var(--win-text-primary)]'
+                        : 'win-control'
+                    }`}
+                  >
+                    <span className="w-3.5 h-3.5 rounded-full shrink-0" style={{ backgroundColor: c.seed }} />
+                    <span>{c.androidLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* OS Shell Metaphor */}
+          <div className="win-card p-4 flex flex-col gap-3">
+            <div>
+              <h2 className="text-xs font-semibold text-[var(--win-text-primary)]">Operating system shell</h2>
+              <p className="text-[11px] text-[var(--win-text-secondary)]">
+                Auto adapts by viewport width (&gt;= 1024px Windows 11, &lt; 1024px Android 16)
+              </p>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {(['auto', 'windows', 'android'] as const).map((s) => {
+                const active = shell === s;
+                return (
+                  <button
+                    key={s}
+                    onClick={() => onShellChange?.(s)}
+                    className={`flex items-center justify-center gap-2 py-2 px-3 rounded-[4px] text-xs border transition-colors cursor-pointer ${
+                      active ? 'border-transparent font-semibold' : 'win-control'
+                    }`}
+                    style={
+                      active
+                        ? {
+                            backgroundColor: 'var(--win-accent-default)',
+                            color: 'var(--win-text-on-accent)',
+                          }
+                        : undefined
+                    }
+                  >
+                    {s === 'android' ? <Smartphone size={14} /> : <Layout size={14} />}
+                    <span>{s === 'auto' ? 'Auto' : s === 'windows' ? 'Windows 11' : 'Android 16'}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Language */}
+          <div className="win-card p-4 flex flex-col gap-3">
+            <h2 className="text-xs font-semibold text-[var(--win-text-primary)]">Display language</h2>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { id: 'en' as const, label: 'English (United States)' },
+                { id: 'id' as const, label: 'Bahasa Indonesia' },
+              ].map((l) => {
+                const active = language === l.id;
+                return (
+                  <button
+                    key={l.id}
+                    onClick={() => onLanguageChange?.(l.id)}
+                    className={`flex items-center justify-center gap-2 py-2 px-3 rounded-[4px] text-xs border transition-colors cursor-pointer ${
+                      active ? 'border-transparent font-semibold' : 'win-control'
+                    }`}
+                    style={
+                      active
+                        ? {
+                            backgroundColor: 'var(--win-accent-default)',
+                            color: 'var(--win-text-on-accent)',
+                          }
+                        : undefined
+                    }
+                  >
+                    <Globe size={14} />
+                    <span>{l.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* WinUI 3 ToggleSwitch Rows */}
+          <div className="win-card p-4 flex flex-col gap-3.5">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-xs font-semibold text-[var(--win-text-primary)]">Animation effects</h3>
+                <p className="text-[11px] text-[var(--win-text-secondary)]">Reduce motion for instant transitions</p>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <span className="text-xs text-[var(--win-text-secondary)]">{reduceMotion ? 'Reduced' : 'On'}</span>
+                <WinToggleSwitch
+                  checked={reduceMotion}
+                  onChange={(v) => onReduceMotionChange?.(v)}
+                  label="Reduce motion"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 pt-3 border-t border-[var(--win-divider-stroke)]">
+              <div>
+                <h3 className="text-xs font-semibold text-[var(--win-text-primary)]">Automatically hide the taskbar</h3>
+                <p className="text-[11px] text-[var(--win-text-secondary)]">Hide taskbar when a window is maximized</p>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <span className="text-xs text-[var(--win-text-secondary)]">{dockAutoHide ? 'On' : 'Off'}</span>
+                <WinToggleSwitch
+                  checked={dockAutoHide}
+                  onChange={(v) => onDockAutoHideChange?.(v)}
+                  label="Auto hide taskbar"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Classic View link */}
+          <div className="win-card p-4 flex items-center justify-between gap-4">
+            <div>
+              <h3 className="text-xs font-semibold text-[var(--win-text-primary)]">Standard portfolio view</h3>
+              <p className="text-[11px] text-[var(--win-text-secondary)]">
+                Access all CV information in a classic single-page layout
+              </p>
+            </div>
+            <a href="/classic" className="win-control px-4 py-1.5 text-xs shrink-0">
+              Open classic view
+            </a>
+          </div>
         </div>
-        <a
-          href="/classic"
-          className="px-4 py-2 rounded-[var(--rn-radius-control)] bg-[var(--rn-surface)] border border-[var(--rn-border)] text-xs font-medium hover:bg-[var(--rn-accent-soft)] transition-colors"
-        >
-          Open Classic View
-        </a>
-      </div>
+      </main>
     </div>
   );
 };

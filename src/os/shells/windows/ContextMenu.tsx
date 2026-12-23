@@ -2,16 +2,20 @@
 
 import React, { useEffect } from 'react';
 import {
+  LayoutGrid,
+  ArrowUpDown,
+  RotateCw,
   Settings,
   Sun,
   Moon,
   Terminal,
   Monitor,
   Search,
-  Sparkles,
+  ChevronRight,
 } from 'lucide-react';
 import { useWindowsStore } from '../../../store/windows';
 import { usePrefsStore } from '../../../store/prefs';
+import { playWindowsSound } from '../../../lib/audio';
 
 interface ContextMenuProps {
   x: number;
@@ -19,6 +23,7 @@ interface ContextMenuProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenSearch: () => void;
+  onRefresh?: () => void;
 }
 
 export const ContextMenu: React.FC<ContextMenuProps> = ({
@@ -27,6 +32,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
   isOpen,
   onClose,
   onOpenSearch,
+  onRefresh,
 }) => {
   const openWindow = useWindowsStore((s) => s.openWindow);
   const resolvedTheme = usePrefsStore((s) => s.resolvedTheme);
@@ -48,72 +54,134 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
 
   if (!isOpen) return null;
 
-  // Clamping to screen
-  const posX = typeof window !== 'undefined' ? Math.min(x, window.innerWidth - 220) : x;
-  const posY = typeof window !== 'undefined' ? Math.min(y, window.innerHeight - 260) : y;
+  const posX = typeof window !== 'undefined' ? Math.min(x, window.innerWidth - 248) : x;
+  const posY = typeof window !== 'undefined' ? Math.min(y, window.innerHeight - 330) : y;
+
+  const itemCls =
+    'flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded-[4px] hover:bg-[var(--win-subtle-fill-hover)] transition-colors text-left text-xs text-[var(--win-text-primary)] cursor-pointer';
 
   return (
     <div
       style={{ top: posY, left: posX }}
-      className="fixed z-[1250] w-52 p-1.5 rounded-xl bg-neutral-900/90 backdrop-blur-xl border border-white/10 shadow-2xl text-xs text-white flex flex-col gap-0.5 select-none animate-in fade-in zoom-in-95 duration-100"
+      className="win-acrylic fixed z-[1250] w-60 p-1 rounded-[8px] flex flex-col gap-0.5 select-none animate-win11-open"
       onClick={(e) => e.stopPropagation()}
     >
       <button
         onClick={() => {
+          playWindowsSound('click');
+          onRefresh?.();
+          onClose();
+        }}
+        className={itemCls}
+      >
+        <span className="flex items-center gap-2.5">
+          <LayoutGrid size={14} className="text-[var(--win-text-secondary)]" />
+          <span>View</span>
+        </span>
+        <ChevronRight size={13} className="text-[var(--win-text-tertiary)]" />
+      </button>
+
+      <button
+        onClick={() => {
+          playWindowsSound('click');
+          onRefresh?.();
+          onClose();
+        }}
+        className={itemCls}
+      >
+        <span className="flex items-center gap-2.5">
+          <ArrowUpDown size={14} className="text-[var(--win-text-secondary)]" />
+          <span>Sort by</span>
+        </span>
+        <ChevronRight size={13} className="text-[var(--win-text-tertiary)]" />
+      </button>
+
+      <button
+        onClick={() => {
+          playWindowsSound('click');
+          onRefresh?.();
+          onClose();
+        }}
+        className={itemCls}
+      >
+        <span className="flex items-center gap-2.5">
+          <RotateCw size={14} className="text-[var(--win-text-secondary)]" />
+          <span>Refresh</span>
+        </span>
+      </button>
+
+      <div className="w-full h-[1px] bg-[var(--win-divider-stroke)] my-1" />
+
+      <button
+        onClick={() => {
+          playWindowsSound('open');
           openWindow('terminal');
           onClose();
         }}
-        className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-left"
+        className={itemCls}
       >
-        <Terminal size={14} className="text-emerald-400" />
-        <span>Open Terminal</span>
+        <span className="flex items-center gap-2.5">
+          <Terminal size={14} className="text-[var(--win-text-secondary)]" />
+          <span>Open in Terminal</span>
+        </span>
       </button>
 
       <button
         onClick={() => {
+          playWindowsSound('click');
           onClose();
           onOpenSearch();
         }}
-        className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-left"
+        className={itemCls}
       >
-        <Search size={14} className="text-blue-400" />
-        <span>Command Palette (Ctrl+K)</span>
+        <span className="flex items-center gap-2.5">
+          <Search size={14} className="text-[var(--win-text-secondary)]" />
+          <span>Search (Ctrl+K)</span>
+        </span>
       </button>
 
-      <div className="w-full h-[1px] bg-white/10 my-1" />
+      <div className="w-full h-[1px] bg-[var(--win-divider-stroke)] my-1" />
 
       <button
         onClick={() => {
+          playWindowsSound('click');
           setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
           onClose();
         }}
-        className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-left"
+        className={itemCls}
       >
-        {resolvedTheme === 'dark' ? <Sun size={14} className="text-amber-400" /> : <Moon size={14} className="text-blue-400" />}
-        <span>Switch to {resolvedTheme === 'dark' ? 'Light' : 'Dark'} Mode</span>
+        <span className="flex items-center gap-2.5">
+          {resolvedTheme === 'dark' ? (
+            <Sun size={14} className="text-[var(--win-text-secondary)]" />
+          ) : (
+            <Moon size={14} className="text-[var(--win-text-secondary)]" />
+          )}
+          <span>Switch to {resolvedTheme === 'dark' ? 'light' : 'dark'} mode</span>
+        </span>
       </button>
 
       <button
         onClick={() => {
+          playWindowsSound('open');
           openWindow('settings');
           onClose();
         }}
-        className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-left"
+        className={itemCls}
       >
-        <Settings size={14} className="text-purple-400" />
-        <span>Personalize / Settings</span>
+        <span className="flex items-center gap-2.5">
+          <Settings size={14} className="text-[var(--win-text-secondary)]" />
+          <span>Personalize</span>
+        </span>
       </button>
 
-      <div className="w-full h-[1px] bg-white/10 my-1" />
+      <div className="w-full h-[1px] bg-[var(--win-divider-stroke)] my-1" />
 
-      <a
-        href="/classic"
-        className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/10 transition-colors text-left text-white/90"
-      >
-        <Monitor size={14} className="text-blue-400" />
-        <span>Open Classic CV View</span>
+      <a href="/classic" className={itemCls}>
+        <span className="flex items-center gap-2.5">
+          <Monitor size={14} className="text-[var(--win-text-secondary)]" />
+          <span>Open classic CV view</span>
+        </span>
       </a>
     </div>
   );
 };
-

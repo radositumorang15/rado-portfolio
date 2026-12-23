@@ -29,15 +29,15 @@ interface DesktopIconsProps {
 
 export const DesktopIcons: React.FC<DesktopIconsProps> = ({ selectedIcon, onIconClick }) => {
   return (
-    <div className="absolute top-10 left-3 z-10 flex flex-col gap-1">
+    <div className="absolute top-3 bottom-14 left-3 z-10 flex flex-col flex-wrap content-start gap-1 max-h-[calc(100vh-68px)]">
       {DESKTOP_ICON_LIST.map((item) => (
         <div
           key={item.id}
           onClick={(e) => onIconClick(item.id, e)}
-          className={`desktop-icon flex flex-col items-center justify-center w-[76px] h-[86px] p-1 rounded-[4px] cursor-pointer transition-colors ${
+          className={`desktop-icon flex flex-col items-center justify-center w-[76px] h-[82px] p-1 rounded-[4px] cursor-pointer transition-colors ${
             selectedIcon === item.id
-              ? 'bg-white/[0.12] border border-white/[0.15]'
-              : 'border border-transparent hover:bg-white/[0.06] active:bg-white/[0.10]'
+              ? 'bg-white/[0.16] border border-white/[0.22]'
+              : 'border border-transparent hover:bg-white/[0.08] active:bg-white/[0.14]'
           }`}
         >
           {item.id === 'projects' ? (

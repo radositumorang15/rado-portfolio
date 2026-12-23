@@ -7,9 +7,9 @@ import { Home } from './Home';
 import { AppScaffold } from './AppScaffold';
 import { QuickShade } from './QuickShade';
 import { Recents } from './Recents';
+import { AppDrawer } from './AppDrawer';
 import { PixelWallpaper } from './PixelWallpaper';
 import { AndroidLockScreen } from './AndroidLockScreen';
-import { Palette } from '../windows/Palette';
 import { useWindowsStore } from '../../../store/windows';
 import { usePrefsStore } from '../../../store/prefs';
 import { AppId } from '../../../lib/constants';
@@ -17,8 +17,14 @@ import { usePixelGestures } from './usePixelGestures';
 import './pixelAnimate.css';
 
 import {
-  PixelAboutView, PixelSkillsView, PixelExperienceView, PixelContactView,
-  PixelResumeView, PixelSettingsView, PixelPlayStoreView, PixelChromeView,
+  PixelAboutView,
+  PixelSkillsView,
+  PixelExperienceView,
+  PixelContactView,
+  PixelResumeView,
+  PixelSettingsView,
+  PixelPlayStoreView,
+  PixelChromeView,
 } from './apps';
 import { TerminalApp } from '../../../apps/terminal';
 import { TaskManagerApp } from '../../../apps/taskmanager';
@@ -49,7 +55,8 @@ export const AndroidShell: React.FC = () => {
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [isShadeOpen, setIsShadeOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [drawerFocusSearch, setDrawerFocusSearch] = useState(false);
   const [isRecentsOpen, setIsRecentsOpen] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
   const [showCoach, setShowCoach] = useState(false);
@@ -59,17 +66,29 @@ export const AndroidShell: React.FC = () => {
   const [isBt, setIsBt] = useState(true);
   const [originRect, setOriginRect] = useState<DOMRect | null>(null);
 
-  const { gestureTransform } = usePixelGestures({
+  const { gestureTransform, backIndicator } = usePixelGestures({
     containerRef,
     hasActiveApp: Boolean(activeId),
     isShadeOpen,
-    onGoHome: () => { if (activeId) closeWindow(activeId); },
-    onOpenRecents: () => setIsRecentsOpen(true),
+    isDrawerOpen,
+    onGoHome: () => {
+      if (activeId) closeWindow(activeId);
+    },
+    onOpenRecents: () => {
+      setIsDrawerOpen(false);
+      setIsRecentsOpen(true);
+    },
+    onOpenDrawer: () => {
+      setDrawerFocusSearch(false);
+      setIsDrawerOpen(true);
+    },
+    onCloseDrawer: () => setIsDrawerOpen(false),
     onOpenShade: () => setIsShadeOpen(true),
     onCloseShade: () => setIsShadeOpen(false),
   });
 
   const handleOpenApp = (id: AppId, rect?: DOMRect) => {
+    setIsDrawerOpen(false);
     setOriginRect(rect || null);
     openWindow(id);
   };
@@ -91,13 +110,14 @@ export const AndroidShell: React.FC = () => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (isShadeOpen) setIsShadeOpen(false);
+        else if (isDrawerOpen) setIsDrawerOpen(false);
         else if (isRecentsOpen) setIsRecentsOpen(false);
         else if (activeId) closeWindow(activeId);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isShadeOpen, isRecentsOpen, activeId, closeWindow]);
+  }, [isShadeOpen, isDrawerOpen, isRecentsOpen, activeId, closeWindow]);
 
   const renderAppContent = (id: AppId) => {
     switch (id) {
@@ -118,11 +138,12 @@ export const AndroidShell: React.FC = () => {
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-[#070b10] flex flex-col items-center justify-center select-none text-[var(--m3-on-surface)]">
+      {/* Desktop Preview Frame Header */}
       <header className="hidden md:flex items-center justify-between w-full max-w-4xl px-6 py-2 z-10 text-xs text-white/70">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#81C995] animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           <span className="font-semibold text-white/95">Google Pixel Launcher</span>
-          <span className="text-white/40">| Android 16 Material 3 Expressive</span>
+          <span className="text-white/45">| Android 16 (Material 3 Expressive)</span>
         </div>
         <button
           onClick={() => setShell('windows')}
@@ -137,19 +158,32 @@ export const AndroidShell: React.FC = () => {
         ref={containerRef}
         data-pixel-device="true"
         style={{ filter: `brightness(${brightness})` }}
-        className="relative z-10 w-full h-full md:w-[390px] md:h-[820px] md:max-h-[92vh] md:rounded-[46px] md:border-[7px] md:border-neutral-800 md:shadow-[0_25px_80px_rgba(0,0,0,0.9)] md:ring-1 md:ring-white/10 flex flex-col overflow-hidden bg-transparent"
+        className="relative z-10 w-full h-full md:w-[390px] md:h-[820px] md:max-h-[92vh] md:rounded-[46px] md:border-[7px] md:border-neutral-800 md:shadow-[0_25px_80px_rgba(0,0,0,0.9)] md:ring-1 md:ring-white/10 flex flex-col overflow-hidden bg-[var(--m3-surface)]"
       >
         <PixelWallpaper reducedMotion={reduceMotion} />
-        <StatusBar onPullDownShade={() => setIsShadeOpen(true)} />
+        <StatusBar
+          onPullDownShade={() => setIsShadeOpen(true)}
+          isWifi={isWifi}
+          isBt={isBt}
+          isSaver={reduceMotion}
+        />
 
         <Home
           onOpenApp={handleOpenApp}
-          onOpenSearch={() => setIsSearchOpen(true)}
+          onOpenSearch={() => {
+            setDrawerFocusSearch(true);
+            setIsDrawerOpen(true);
+          }}
+          onOpenDrawer={() => {
+            setDrawerFocusSearch(false);
+            setIsDrawerOpen(true);
+          }}
           onOpenRecents={() => setIsRecentsOpen(true)}
         />
 
         {activeId && (
           <AppScaffold
+            key={activeId}
             appId={activeId}
             title={APP_TITLES[activeId]}
             hideHeader={activeId === 'projects'}
@@ -161,14 +195,49 @@ export const AndroidShell: React.FC = () => {
           </AppScaffold>
         )}
 
+        {/* Android 15/16 Predictive Back Edge Arrow Pill */}
+        {backIndicator && (
+          <div
+            style={{
+              top: Math.max(80, Math.min(backIndicator.y - 22, 680)),
+              [backIndicator.edge]: 8,
+              transform: `scale(${0.65 + backIndicator.progress * 0.45})`,
+              opacity: Math.min(1, backIndicator.progress * 1.4),
+              backgroundColor:
+                backIndicator.progress >= 0.8
+                  ? 'var(--m3-primary)'
+                  : 'var(--m3-surface-container-highest)',
+              color:
+                backIndicator.progress >= 0.8
+                  ? 'var(--m3-on-primary)'
+                  : 'var(--m3-on-surface)',
+            }}
+            className="absolute z-[65] w-11 h-11 rounded-full shadow-lg flex items-center justify-center pointer-events-none transition-colors"
+          >
+            <span className="material-symbols-rounded text-[22px]">
+              {backIndicator.edge === 'left' ? 'arrow_forward' : 'arrow_back'}
+            </span>
+          </div>
+        )}
+
         {isTorch && <div className="pixel-torch" />}
         {showCoach && (
           <div className="pixel-coach">
-            {language === 'id' ? 'Geser ke atas dari bar untuk ke beranda. Tahan untuk Recents.' : 'Swipe up from the bar to go home. Hold longer for Recents.'}
+            {language === 'id'
+              ? 'Geser ke atas untuk App Drawer · Tarik tepi untuk Kembali.'
+              : 'Swipe up for App Drawer · Pull edge for Predictive Back.'}
           </div>
         )}
-        {isLocked && <AndroidLockScreen onUnlock={handleUnlock} />}
+
+        <AppDrawer
+          isOpen={isDrawerOpen}
+          initialFocusSearch={drawerFocusSearch}
+          onClose={() => setIsDrawerOpen(false)}
+          onOpenApp={handleOpenApp}
+        />
+
         <Recents isOpen={isRecentsOpen} onClose={() => setIsRecentsOpen(false)} />
+
         <QuickShade
           isOpen={isShadeOpen}
           onClose={() => setIsShadeOpen(false)}
@@ -181,9 +250,16 @@ export const AndroidShell: React.FC = () => {
           onToggleBt={() => setIsBt(!isBt)}
           isTorch={isTorch}
           onToggleTorch={() => setIsTorch(!isTorch)}
-          onOpenApp={(id) => openWindow(id)}
+          onOpenApp={(id) => handleOpenApp(id)}
         />
-        <Palette isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+
+        {isLocked && (
+          <AndroidLockScreen
+            onUnlock={handleUnlock}
+            isTorch={isTorch}
+            onToggleTorch={() => setIsTorch(!isTorch)}
+          />
+        )}
       </main>
     </div>
   );

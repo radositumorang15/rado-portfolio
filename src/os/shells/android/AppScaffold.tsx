@@ -50,7 +50,7 @@ export const AppScaffold: React.FC<AppScaffoldProps> = ({
     // Force reflow
     void el.getBoundingClientRect();
 
-    el.style.transition = 'transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.38s, opacity 0.25s';
+    el.style.transition = 'transform 520ms cubic-bezier(0.39, 1.29, 0.35, 0.98), border-radius 420ms cubic-bezier(0.38, 1.21, 0.22, 1), opacity 200ms cubic-bezier(0.34, 0.80, 0.34, 1)';
     el.style.transform = 'none';
     el.style.borderRadius = '0px';
     el.style.opacity = '1';
@@ -69,15 +69,15 @@ export const AppScaffold: React.FC<AppScaffoldProps> = ({
     }
 
     setIsClosing(true);
-    el.style.transition = 'transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.32s, opacity 0.25s';
+    el.style.transition = 'transform 340ms cubic-bezier(0.38, 1.21, 0.22, 1), border-radius 340ms, opacity 200ms cubic-bezier(0.34, 0.80, 0.34, 1)';
     el.style.transformOrigin = '50% 50%';
-    el.style.transform = 'translateY(70px) scale(0.9)';
+    el.style.transform = 'translateY(64px) scale(0.9)';
     el.style.borderRadius = '36px';
     el.style.opacity = '0';
 
     setTimeout(() => {
       onBack();
-    }, 300);
+    }, 280);
   };
 
   const handleShare = () => {
@@ -104,11 +104,11 @@ export const AppScaffold: React.FC<AppScaffoldProps> = ({
     <div
       ref={containerRef}
       style={gestureStyle}
-      className="absolute inset-0 z-30 flex flex-col bg-[var(--m3-bg)] text-[var(--m3-on-surface)] select-text font-sans overflow-hidden will-change-transform"
+      className="absolute inset-x-0 bottom-0 top-9 z-30 flex flex-col bg-[var(--m3-bg)] text-[var(--m3-on-surface)] select-text overflow-hidden will-change-transform"
     >
       {/* Top App Bar */}
       {!hideHeader && (
-        <header className="h-16 px-4 flex items-center justify-between shrink-0 bg-[var(--m3-bg)]/90 backdrop-blur-md select-none border-b border-white/5">
+        <header className="h-16 px-4 flex items-center justify-between shrink-0 bg-[var(--m3-bg)]/90 backdrop-blur-md select-none border-b border-[var(--m3-outline-variant)]/30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={handleBack}
@@ -143,12 +143,22 @@ export const AppScaffold: React.FC<AppScaffoldProps> = ({
       {/* Android Gesture Navigation Bar */}
       <footer
         className={`h-6 flex items-center justify-center shrink-0 cursor-pointer select-none touch-manipulation z-30 ${
-          appId === 'androidstudio' ? 'bg-[var(--m3-surface-container,#1e1f20)]' : 'bg-[var(--m3-bg)]'
+          appId === 'projects'
+            ? 'bg-[#111318]'
+            : appId === 'androidstudio'
+            ? 'bg-[var(--m3-surface-container)]'
+            : 'bg-[var(--m3-bg)]'
         }`}
         onClick={handleBack}
         title="Swipe or Tap to Go Home"
       >
-        <div className="w-28 h-1 rounded-full bg-[var(--m3-on-surface)]/40 hover:bg-[var(--m3-on-surface)]/70 active:bg-[var(--m3-on-surface)] transition-colors pointer-events-none" />
+        <div
+          className={`w-28 h-1 rounded-full transition-colors pointer-events-none ${
+            appId === 'projects'
+              ? 'bg-white/45 hover:bg-white/75'
+              : 'bg-[var(--m3-on-surface)]/40 hover:bg-[var(--m3-on-surface)]/70 active:bg-[var(--m3-on-surface)]'
+          }`}
+        />
       </footer>
     </div>
   );

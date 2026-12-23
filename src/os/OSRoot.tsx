@@ -144,7 +144,9 @@ export const OSRoot: React.FC = () => {
     return resolvedShell === 'windows' ? (
       <WindowsLockScreen onUnlock={handleUnlock} />
     ) : (
-      <AndroidLockScreen onUnlock={handleUnlock} />
+      <div className="relative w-screen h-screen overflow-hidden bg-[var(--m3-surface)]">
+        <AndroidLockScreen onUnlock={handleUnlock} />
+      </div>
     );
   }
 

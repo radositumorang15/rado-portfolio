@@ -2,22 +2,25 @@
   /* ==========================================================================
      1. WINDOWS 11 FLUENT 2 TOKENS (OFFICIAL WINUI 3 BRUSH MAPPING - DARK DEFAULT)
      ========================================================================== */
-  --win-font-family: 'Segoe UI Variable', 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+  --win-font-family: 'Segoe UI Variable', 'Segoe UI', 'Inter', system-ui, sans-serif;
   --win-font-mono: 'Cascadia Code', 'Consolas', monospace;
 
   /* Layer & Material Brushes */
-  --win-mica-active-bg: rgba(32, 32, 32, 0.82);
+  --win-mica-active-bg: rgba(32, 32, 32, 0.94);
   --win-mica-inactive-bg: #202020;
-  --win-mica-alt-active-bg: rgba(26, 26, 26, 0.88);
+  --win-mica-alt-active-bg: rgba(26, 26, 26, 0.95);
   --win-mica-alt-inactive-bg: #1A1A1A;
-  --win-acrylic-transient-bg: rgba(44, 44, 44, 0.72);
+  --win-acrylic-transient-bg: rgba(38, 38, 38, 0.92);
+  --win-taskbar-bg: rgba(28, 28, 28, 0.88);
+  --win-start-footer-bg: rgba(18, 18, 18, 0.55);
   --win-smoke-dialog-bg: rgba(0, 0, 0, 0.30); /* Mode-independent */
 
   /* Content Layer & Card Brushes */
-  --win-layer-bg: rgba(58, 58, 58, 0.30);
+  --win-layer-bg: rgba(39, 39, 39, 0.92);
   --win-layer-alt-bg: rgba(255, 255, 255, 0.0538);
   --win-card-bg-default: rgba(255, 255, 255, 0.0512);
   --win-card-bg-secondary: rgba(255, 255, 255, 0.0326);
+  --win-input-bg: rgba(255, 255, 255, 0.0605);
 
   /* Control Fill Brushes */
   --win-control-fill-rest: rgba(255, 255, 255, 0.0605);
@@ -30,10 +33,11 @@
 
   /* Stroke & Elevation Borders */
   --win-surface-stroke-default: rgba(117, 117, 117, 0.40);
-  --win-surface-stroke-flyout: rgba(0, 0, 0, 0.20);
-  --win-card-stroke-default: rgba(0, 0, 0, 0.10);
+  --win-surface-stroke-flyout: rgba(255, 255, 255, 0.09);
+  --win-card-stroke-default: rgba(255, 255, 255, 0.075);
   --win-control-stroke-default: rgba(255, 255, 255, 0.0698);
   --win-control-stroke-secondary: rgba(255, 255, 255, 0.093);
+  --win-divider-stroke: rgba(255, 255, 255, 0.0837);
   --win-control-elevation-border: linear-gradient(180deg, rgba(255,255,255,0.093) 0%, rgba(255,255,255,0.0698) 90%);
 
   /* Text Hierarchy Brushes */
@@ -46,6 +50,7 @@
   --win-accent-default: #60CDFF;
   --win-accent-secondary: rgba(96, 205, 255, 0.90);
   --win-accent-tertiary: rgba(96, 205, 255, 0.80);
+  --win-accent-soft: rgba(96, 205, 255, 0.16);
   --win-accent-text-primary: #99EBFF;
   --win-text-on-accent: #000000;
   --win-system-critical: #FF99A4;
@@ -58,7 +63,7 @@
   --win-control-corner-radius: 4px;
   --win-zero-corner-radius: 0px;
   --win-taskbar-height: 48px;
-  --win-titlebar-height: 36px;
+  --win-titlebar-height: 32px;
 
   /* Elevation Shadows */
   --win-shadow-window-active: 0 32px 64px rgba(0, 0, 0, 0.45), 0 2px 21px rgba(0, 0, 0, 0.22);
@@ -80,40 +85,40 @@
   --win-duration-slow: 333ms;
 
   /* ==========================================================================
-     2. ANDROID 15/16 MATERIAL 3 EXPRESSIVE TOKENS (DARK DEFAULT - OBSIDIAN / BAY BLUE)
+     2. ANDROID 16 QPR1 MATERIAL 3 EXPRESSIVE TOKENS (DARK DEFAULT - MONET DYNAMIC)
      ========================================================================== */
-  --m3-font-family: 'Plus Jakarta Sans', 'Google Sans Flex', 'Roboto Flex', system-ui, sans-serif;
+  --m3-font-family: 'Roboto Flex', 'Google Sans Flex', 'Plus Jakarta Sans', system-ui, sans-serif;
 
   /* Tonal Surface Palette */
-  --m3-bg: #0E141B;
-  --m3-surface-dim: #0E141B;
-  --m3-surface: #0E141B;
-  --m3-surface-bright: #3B383E;
-  --m3-surface-container-lowest: #0B0F14;
-  --m3-surface-container-low: #171C22;
-  --m3-surface-container: #1B2027;
-  --m3-surface-container-high: #252B33;
-  --m3-surface-container-highest: #333942;
-  --m3-shade-scrim-blur: rgba(14, 20, 27, 0.78);
+  --m3-bg: #101418;
+  --m3-surface-dim: #101418;
+  --m3-surface: #101418;
+  --m3-surface-bright: #36393E;
+  --m3-surface-container-lowest: #0B0E12;
+  --m3-surface-container-low: #181C20;
+  --m3-surface-container: #1C2024;
+  --m3-surface-container-high: #262A2F;
+  --m3-surface-container-highest: #31353A;
+  --m3-shade-scrim-blur: rgba(16, 20, 24, 0.70);
 
   /* Dynamic Accent Roles (Monet Pixel Tonal Palette) */
   --m3-primary: #A8C7FA;
   --m3-on-primary: #062E6F;
   --m3-primary-container: #0842A0;
   --m3-on-primary-container: #D3E3FD;
-  --m3-secondary: #C2E7FF;
-  --m3-on-secondary: #003355;
-  --m3-secondary-container: #33445B;
-  --m3-on-secondary-container: #C2E7FF;
-  --m3-tertiary: #EFB8C8;
-  --m3-on-tertiary: #492532;
-  --m3-tertiary-container: #4F378B;
-  --m3-on-tertiary-container: #EADDFF;
+  --m3-secondary: #BDC7DC;
+  --m3-on-secondary: #273141;
+  --m3-secondary-container: #3D4758;
+  --m3-on-secondary-container: #D9E3F8;
+  --m3-tertiary: #DBBDE2;
+  --m3-on-tertiary: #3E2845;
+  --m3-tertiary-container: #553F5D;
+  --m3-on-tertiary-container: #F8D8FF;
 
-  --m3-on-surface: #E2E2E9;
-  --m3-on-surface-variant: #C4C6D0;
-  --m3-outline: #8E9199;
-  --m3-outline-variant: #43474E;
+  --m3-on-surface: #E0E2E8;
+  --m3-on-surface-variant: #C2C7CF;
+  --m3-outline: #8C9199;
+  --m3-outline-variant: #42474E;
 
   /* Expressive Geometry */
   --m3-radius-xs: 4px;
@@ -140,13 +145,13 @@
   --rn-text: var(--shell-text, #ffffff);
   --rn-text-muted: var(--shell-text-muted, #a1a1aa);
   --rn-border: var(--shell-border, rgba(255, 255, 255, 0.08));
-  --rn-accent: var(--win-accent-default);
-  --rn-on-accent: var(--win-text-on-accent);
-  --rn-accent-soft: rgba(96, 205, 255, 0.16);
+  --rn-accent: var(--shell-accent, var(--win-accent-default));
+  --rn-on-accent: var(--shell-on-accent, var(--win-text-on-accent));
+  --rn-accent-soft: var(--shell-accent-soft, rgba(96, 205, 255, 0.16));
   --rn-success: var(--win-system-success);
   --rn-danger: var(--win-system-critical);
-  --rn-radius-card: var(--win-overlay-corner-radius);
-  --rn-radius-control: var(--win-control-corner-radius);
+  --rn-radius-card: var(--shell-radius-card, var(--win-overlay-corner-radius));
+  --rn-radius-control: var(--shell-radius-control, var(--win-control-corner-radius));
 }
 
 /* ==========================================================================
@@ -154,30 +159,34 @@
    ========================================================================== */
 [data-theme="light"] {
   /* Windows 11 Light Mode */
-  --win-mica-active-bg: rgba(243, 243, 243, 0.88);
+  --win-mica-active-bg: rgba(243, 243, 243, 0.95);
   --win-mica-inactive-bg: #F3F3F3;
-  --win-mica-alt-active-bg: rgba(218, 218, 218, 0.90);
-  --win-mica-alt-inactive-bg: #DADADA;
-  --win-acrylic-transient-bg: rgba(252, 252, 252, 0.78);
+  --win-mica-alt-active-bg: rgba(235, 235, 235, 0.96);
+  --win-mica-alt-inactive-bg: #E5E5E5;
+  --win-acrylic-transient-bg: rgba(249, 249, 249, 0.93);
+  --win-taskbar-bg: rgba(243, 243, 243, 0.88);
+  --win-start-footer-bg: rgba(0, 0, 0, 0.045);
   /* Note: --win-smoke-dialog-bg remains rgba(0, 0, 0, 0.30) */
 
-  --win-layer-bg: rgba(255, 255, 255, 0.50);
+  --win-layer-bg: rgba(255, 255, 255, 0.92);
   --win-layer-alt-bg: #FFFFFF;
-  --win-card-bg-default: rgba(255, 255, 255, 0.70);
-  --win-card-bg-secondary: rgba(246, 246, 246, 0.50);
+  --win-card-bg-default: rgba(255, 255, 255, 0.75);
+  --win-card-bg-secondary: rgba(246, 246, 246, 0.65);
+  --win-input-bg: rgba(255, 255, 255, 0.75);
 
-  --win-control-fill-rest: rgba(255, 255, 255, 0.70);
-  --win-control-fill-hover: rgba(249, 249, 249, 0.50);
-  --win-control-fill-pressed: rgba(249, 249, 249, 0.30);
+  --win-control-fill-rest: rgba(255, 255, 255, 0.72);
+  --win-control-fill-hover: rgba(249, 249, 249, 0.88);
+  --win-control-fill-pressed: rgba(240, 240, 240, 0.60);
   --win-control-fill-disabled: rgba(249, 249, 249, 0.30);
-  --win-subtle-fill-hover: rgba(0, 0, 0, 0.0373);
-  --win-subtle-fill-pressed: rgba(0, 0, 0, 0.0241);
+  --win-subtle-fill-hover: rgba(0, 0, 0, 0.045);
+  --win-subtle-fill-pressed: rgba(0, 0, 0, 0.03);
 
-  --win-surface-stroke-default: rgba(117, 117, 117, 0.40);
-  --win-surface-stroke-flyout: rgba(0, 0, 0, 0.0578);
-  --win-card-stroke-default: rgba(0, 0, 0, 0.0578);
-  --win-control-stroke-default: rgba(0, 0, 0, 0.0578);
+  --win-surface-stroke-default: rgba(117, 117, 117, 0.32);
+  --win-surface-stroke-flyout: rgba(0, 0, 0, 0.08);
+  --win-card-stroke-default: rgba(0, 0, 0, 0.068);
+  --win-control-stroke-default: rgba(0, 0, 0, 0.08);
   --win-control-stroke-secondary: rgba(0, 0, 0, 0.1622);
+  --win-divider-stroke: rgba(0, 0, 0, 0.08);
   --win-control-elevation-border: linear-gradient(180deg, rgba(0,0,0,0.0578) 90%, rgba(0,0,0,0.1622) 100%);
 
   --win-text-primary: rgba(0, 0, 0, 0.8956);
@@ -188,6 +197,7 @@
   --win-accent-default: #005FB8;
   --win-accent-secondary: rgba(0, 95, 184, 0.90);
   --win-accent-tertiary: rgba(0, 95, 184, 0.80);
+  --win-accent-soft: rgba(0, 95, 184, 0.12);
   --win-accent-text-primary: #003E92;
   --win-text-on-accent: #FFFFFF;
 
@@ -195,35 +205,35 @@
   --win-shadow-window-inactive: 0 16px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
   --win-shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.14);
 
-  /* Android 16 M3 Expressive Light Mode (Porcelain / Sky Blue) */
-  --m3-bg: #F8F9FF;
-  --m3-surface-dim: #DED8E1;
-  --m3-surface: #F8F9FF;
-  --m3-surface-bright: #FEF7FF;
+  /* Android 16 QPR1 M3 Expressive Light Mode */
+  --m3-bg: #F7F9FF;
+  --m3-surface-dim: #D7DAE0;
+  --m3-surface: #F7F9FF;
+  --m3-surface-bright: #F7F9FF;
   --m3-surface-container-lowest: #FFFFFF;
-  --m3-surface-container-low: #F1F3FC;
-  --m3-surface-container: #EBEEF7;
-  --m3-surface-container-high: #E5E8F1;
-  --m3-surface-container-highest: #DFE2EA;
-  --m3-shade-scrim-blur: rgba(248, 249, 255, 0.78);
+  --m3-surface-container-low: #F1F4FA;
+  --m3-surface-container: #EBEEF4;
+  --m3-surface-container-high: #E5E8EE;
+  --m3-surface-container-highest: #DFE2E9;
+  --m3-shade-scrim-blur: rgba(247, 249, 255, 0.72);
 
   --m3-primary: #0B57D0;
   --m3-on-primary: #FFFFFF;
   --m3-primary-container: #D3E3FD;
   --m3-on-primary-container: #041E49;
-  --m3-secondary: #00639B;
+  --m3-secondary: #535F70;
   --m3-on-secondary: #FFFFFF;
-  --m3-secondary-container: #D3E3FD;
-  --m3-on-secondary-container: #041E49;
-  --m3-tertiary: #7D5260;
+  --m3-secondary-container: #D7E3F7;
+  --m3-on-secondary-container: #101C2B;
+  --m3-tertiary: #6B5778;
   --m3-on-tertiary: #FFFFFF;
-  --m3-tertiary-container: #FFD8E4;
-  --m3-on-tertiary-container: #31111D;
+  --m3-tertiary-container: #F2DAFF;
+  --m3-on-tertiary-container: #251431;
 
-  --m3-on-surface: #191C20;
-  --m3-on-surface-variant: #44474E;
-  --m3-outline: #74777F;
-  --m3-outline-variant: #C4C6D0;
+  --m3-on-surface: #181C20;
+  --m3-on-surface-variant: #42474E;
+  --m3-outline: #72787F;
+  --m3-outline-variant: #C2C7CF;
 }
 
 /* ==========================================================================
@@ -240,17 +250,55 @@
   animation: win11TaskbarBounce 667ms forwards;
 }
 
+@keyframes win11WindowOpen {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-win11-open {
+  animation: win11WindowOpen var(--win-duration-fast) var(--win-ease-direct-entrance) both;
+}
+
+@keyframes win11FlyoutUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-win11-flyout {
+  animation: win11FlyoutUp var(--win-duration-normal) var(--win-ease-direct-entrance) both;
+}
+
 /* M3 Expressive Morphing Tile */
 .m3-expressive-tile {
   border-radius: var(--m3-radius-pill);
   background-color: var(--m3-surface-container-high);
   color: var(--m3-on-surface);
-  transition: border-radius var(--m3-spring-fast-spatial), transform var(--m3-spring-fast-spatial), background-color var(--m3-spring-fast-effects), color var(--m3-spring-fast-effects);
+  transition:
+    border-radius var(--m3-spring-fast-spatial),
+    transform var(--m3-spring-fast-spatial),
+    background-color var(--m3-spring-fast-effects),
+    color var(--m3-spring-fast-effects);
 }
 
-.m3-expressive-tile[data-active="true"],
-.m3-expressive-tile:active {
+.m3-expressive-tile[data-active="true"] {
   border-radius: var(--m3-radius-morphed);
   background-color: var(--m3-primary);
   color: var(--m3-on-primary);
+}
+
+.m3-expressive-tile:active {
+  transform: scale(0.95);
+  border-radius: var(--m3-radius-morphed);
 }

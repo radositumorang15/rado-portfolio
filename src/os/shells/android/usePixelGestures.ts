@@ -1,13 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface UsePixelGesturesOptions {
   containerRef: React.RefObject<HTMLDivElement | null>;
   hasActiveApp: boolean;
   isShadeOpen: boolean;
+  isDrawerOpen: boolean;
   onGoHome: () => void;
   onOpenRecents: () => void;
+  onOpenDrawer: () => void;
+  onCloseDrawer: () => void;
   onOpenShade: () => void;
   onCloseShade: () => void;
 }
@@ -19,17 +22,27 @@ export interface GestureTransform {
   radius: number;
 }
 
+export interface BackIndicator {
+  edge: 'left' | 'right';
+  progress: number;
+  y: number;
+}
+
 export function usePixelGestures({
   containerRef,
   hasActiveApp,
   isShadeOpen,
+  isDrawerOpen,
   onGoHome,
   onOpenRecents,
+  onOpenDrawer,
+  onCloseDrawer,
   onOpenShade,
   onCloseShade,
 }: UsePixelGesturesOptions) {
   const [gestureTransform, setGestureTransform] = useState<GestureTransform | null>(null);
   const [shadeProgress, setShadeProgress] = useState<number | null>(null);
+  const [backIndicator, setBackIndicator] = useState<BackIndicator | null>(null);
 
   // Material 3 Touch Ripple Effect
   useEffect(() => {
@@ -64,14 +77,22 @@ export function usePixelGestures({
     return () => dev.removeEventListener('pointerdown', handlePointerDown);
   }, [containerRef]);
 
-  // Gestures for Nav, Back, and Shade
+  // Gestures: Nav, Left/Right Predictive Back, App Drawer Swipe-Up, Shade Pull-Down
   useEffect(() => {
     const dev = containerRef.current;
     if (!dev) return;
 
-    let gestureType: 'nav' | 'back' | 'openShade' | 'closeShade' | null = null;
+    let gestureType:
+      | 'nav'
+      | 'backLeft'
+      | 'backRight'
+      | 'openDrawer'
+      | 'openShade'
+      | 'closeShade'
+      | null = null;
     let startX = 0;
     let startY = 0;
+    let localY = 0;
     let devHeight = 0;
 
     const onPointerDown = (e: PointerEvent) => {
@@ -79,17 +100,22 @@ export function usePixelGestures({
       const x = e.clientX - r.left;
       const y = e.clientY - r.top;
       devHeight = r.height;
+      localY = y;
 
-      const isButton = (e.target as HTMLElement).closest('button, input');
+      const isInteractive = (e.target as HTMLElement).closest('button, input, textarea, a');
 
-      if (y > devHeight - 40) {
+      if (y > devHeight - 38) {
         gestureType = 'nav';
-      } else if (y < 46 && !isShadeOpen) {
+      } else if (y < 48 && !isShadeOpen) {
         gestureType = 'openShade';
       } else if (isShadeOpen && (e.target as HTMLElement).closest('[data-shade-handle]')) {
         gestureType = 'closeShade';
-      } else if (x < 24 && hasActiveApp && !isShadeOpen && !isButton) {
-        gestureType = 'back';
+      } else if (x < 24 && (hasActiveApp || isDrawerOpen) && !isShadeOpen && !isInteractive) {
+        gestureType = 'backLeft';
+      } else if (x > r.width - 24 && (hasActiveApp || isDrawerOpen) && !isShadeOpen && !isInteractive) {
+        gestureType = 'backRight';
+      } else if (!hasActiveApp && !isShadeOpen && !isDrawerOpen && !isInteractive && y > devHeight * 0.45) {
+        gestureType = 'openDrawer';
       } else {
         gestureType = null;
         return;
@@ -105,7 +131,7 @@ export function usePixelGestures({
     const onPointerMove = (e: PointerEvent) => {
       if (!gestureType) return;
       const dx = e.clientX - startX;
-      const dy = startY - e.clientY; // positive = dragging up
+      const dy = startY - e.clientY;
 
       if (gestureType === 'nav' && hasActiveApp) {
         const d = Math.max(0, dy);
@@ -115,13 +141,29 @@ export function usePixelGestures({
           scale: Math.max(0.65, 1 - d / 650),
           radius: 32,
         });
-      } else if (gestureType === 'back' && hasActiveApp && dx > 0) {
-        setGestureTransform({
-          x: dx * 0.38,
-          y: 0,
-          scale: Math.max(0.9, 1 - dx / 1100),
-          radius: 28,
-        });
+      } else if (gestureType === 'backLeft' && dx > 0) {
+        const progress = Math.min(1, dx / 90);
+        setBackIndicator({ edge: 'left', progress, y: localY });
+        if (hasActiveApp) {
+          setGestureTransform({
+            x: dx * 0.34,
+            y: 0,
+            scale: Math.max(0.88, 1 - dx / 950),
+            radius: 28,
+          });
+        }
+      } else if (gestureType === 'backRight' && dx < 0) {
+        const absDx = -dx;
+        const progress = Math.min(1, absDx / 90);
+        setBackIndicator({ edge: 'right', progress, y: localY });
+        if (hasActiveApp) {
+          setGestureTransform({
+            x: -absDx * 0.34,
+            y: 0,
+            scale: Math.max(0.88, 1 - absDx / 950),
+            radius: 28,
+          });
+        }
       } else if (gestureType === 'openShade') {
         const pullDown = Math.max(0, -dy);
         setShadeProgress(Math.min(1, pullDown / (devHeight * 0.4)));
@@ -142,32 +184,45 @@ export function usePixelGestures({
 
       setGestureTransform(null);
       setShadeProgress(null);
+      setBackIndicator(null);
 
       if (type === 'nav') {
-        if (dy > 150) {
+        if (dy > 140) {
           onOpenRecents();
         } else if (dy > 42) {
-          onGoHome();
+          if (hasActiveApp) onGoHome();
+          else if (isDrawerOpen) onCloseDrawer();
+          else onOpenDrawer();
         }
-      } else if (type === 'back') {
-        if (dx > 75) {
-          onGoHome();
-        }
+      } else if (type === 'openDrawer') {
+        if (dy > 55) onOpenDrawer();
+      } else if (type === 'backLeft' && dx > 72) {
+        if (isDrawerOpen) onCloseDrawer();
+        else onGoHome();
+      } else if (type === 'backRight' && -dx > 72) {
+        if (isDrawerOpen) onCloseDrawer();
+        else onGoHome();
       } else if (type === 'openShade') {
-        if (-dy > devHeight * 0.12 || -dy > 50) {
-          onOpenShade();
-        }
+        if (-dy > devHeight * 0.12 || -dy > 50) onOpenShade();
       } else if (type === 'closeShade') {
-        if (dy > devHeight * 0.08 || dy > 40) {
-          onCloseShade();
-        }
+        if (dy > devHeight * 0.08 || dy > 40) onCloseShade();
       }
     };
 
     dev.addEventListener('pointerdown', onPointerDown);
     return () => dev.removeEventListener('pointerdown', onPointerDown);
-  }, [containerRef, hasActiveApp, isShadeOpen, onGoHome, onOpenRecents, onOpenShade, onCloseShade]);
+  }, [
+    containerRef,
+    hasActiveApp,
+    isShadeOpen,
+    isDrawerOpen,
+    onGoHome,
+    onOpenRecents,
+    onOpenDrawer,
+    onCloseDrawer,
+    onOpenShade,
+    onCloseShade,
+  ]);
 
-  return { gestureTransform, shadeProgress };
+  return { gestureTransform, shadeProgress, backIndicator };
 }
-

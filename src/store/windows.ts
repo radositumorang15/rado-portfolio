@@ -1,12 +1,24 @@
 import { create } from 'zustand';
 import { AppId, Z_INDEX } from '../lib/constants';
 
+export type SnapPosition =
+  | 'none'
+  | 'left'
+  | 'right'
+  | 'left-wide'
+  | 'right-narrow'
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right';
+
 export interface WindowState {
   id: AppId;
   title: string;
   isOpen: boolean;
   isMinimized: boolean;
   isMaximized: boolean;
+  snapPosition: SnapPosition;
   z: number;
   x: number;
   y: number;
@@ -38,23 +50,25 @@ interface WindowsStore {
   closeWindow: (id: AppId) => void;
   focusWindow: (id: AppId) => void;
   minimizeWindow: (id: AppId) => void;
+  minimizeAllWindows: () => void;
   toggleMaximizeWindow: (id: AppId) => void;
+  snapWindow: (id: AppId, snap: SnapPosition) => void;
   updatePosition: (id: AppId, x: number, y: number, w: number, h: number) => void;
 }
 
 const initialWindows: Record<AppId, WindowState> = {
-  about: { id: 'about', title: 'About', isOpen: false, isMinimized: false, isMaximized: false, z: 100, x: 80, y: 50, ...DEFAULT_BOUNDS.about },
-  experience: { id: 'experience', title: 'Experience', isOpen: false, isMinimized: false, isMaximized: false, z: 100, x: 110, y: 70, ...DEFAULT_BOUNDS.experience },
-  projects: { id: 'projects', title: 'Projects', isOpen: false, isMinimized: false, isMaximized: false, z: 100, x: 140, y: 90, ...DEFAULT_BOUNDS.projects },
-  skills: { id: 'skills', title: 'Skills', isOpen: false, isMinimized: false, isMaximized: false, z: 100, x: 170, y: 110, ...DEFAULT_BOUNDS.skills },
-  terminal: { id: 'terminal', title: 'Terminal', isOpen: false, isMinimized: false, isMaximized: false, z: 100, x: 200, y: 130, ...DEFAULT_BOUNDS.terminal },
-  resume: { id: 'resume', title: 'Resume', isOpen: false, isMinimized: false, isMaximized: false, z: 100, x: 230, y: 60, ...DEFAULT_BOUNDS.resume },
-  contact: { id: 'contact', title: 'Contact', isOpen: false, isMinimized: false, isMaximized: false, z: 100, x: 260, y: 80, ...DEFAULT_BOUNDS.contact },
-  settings: { id: 'settings', title: 'Settings', isOpen: false, isMinimized: false, isMaximized: false, z: 100, x: 290, y: 100, ...DEFAULT_BOUNDS.settings },
-  taskmanager: { id: 'taskmanager', title: 'Task Manager', isOpen: false, isMinimized: false, isMaximized: false, z: 100, x: 200, y: 120, ...DEFAULT_BOUNDS.taskmanager },
-  androidstudio: { id: 'androidstudio', title: 'Android Studio — Mobile Portfolio', isOpen: false, isMinimized: false, isMaximized: false, z: 100, x: 90, y: 50, ...DEFAULT_BOUNDS.androidstudio },
-  pinball: { id: 'pinball', title: 'Cyber Cadet Pinball', isOpen: false, isMinimized: false, isMaximized: false, z: 100, x: 120, y: 60, ...DEFAULT_BOUNDS.pinball },
-  snaxia: { id: 'snaxia', title: 'Snaxia Arcade', isOpen: false, isMinimized: false, isMaximized: false, z: 100, x: 220, y: 70, ...DEFAULT_BOUNDS.snaxia },
+  about: { id: 'about', title: 'About', isOpen: false, isMinimized: false, isMaximized: false, snapPosition: 'none', z: 100, x: 80, y: 50, ...DEFAULT_BOUNDS.about },
+  experience: { id: 'experience', title: 'Experience', isOpen: false, isMinimized: false, isMaximized: false, snapPosition: 'none', z: 100, x: 110, y: 70, ...DEFAULT_BOUNDS.experience },
+  projects: { id: 'projects', title: 'File Explorer — Projects', isOpen: false, isMinimized: false, isMaximized: false, snapPosition: 'none', z: 100, x: 140, y: 90, ...DEFAULT_BOUNDS.projects },
+  skills: { id: 'skills', title: 'Skills', isOpen: false, isMinimized: false, isMaximized: false, snapPosition: 'none', z: 100, x: 170, y: 110, ...DEFAULT_BOUNDS.skills },
+  terminal: { id: 'terminal', title: 'Windows Terminal', isOpen: false, isMinimized: false, isMaximized: false, snapPosition: 'none', z: 100, x: 200, y: 130, ...DEFAULT_BOUNDS.terminal },
+  resume: { id: 'resume', title: 'Resume', isOpen: false, isMinimized: false, isMaximized: false, snapPosition: 'none', z: 100, x: 230, y: 60, ...DEFAULT_BOUNDS.resume },
+  contact: { id: 'contact', title: 'Mail — Contact', isOpen: false, isMinimized: false, isMaximized: false, snapPosition: 'none', z: 100, x: 260, y: 80, ...DEFAULT_BOUNDS.contact },
+  settings: { id: 'settings', title: 'Settings', isOpen: false, isMinimized: false, isMaximized: false, snapPosition: 'none', z: 100, x: 290, y: 100, ...DEFAULT_BOUNDS.settings },
+  taskmanager: { id: 'taskmanager', title: 'Task Manager', isOpen: false, isMinimized: false, isMaximized: false, snapPosition: 'none', z: 100, x: 200, y: 120, ...DEFAULT_BOUNDS.taskmanager },
+  androidstudio: { id: 'androidstudio', title: 'Android Studio — Mobile Portfolio', isOpen: false, isMinimized: false, isMaximized: false, snapPosition: 'none', z: 100, x: 90, y: 50, ...DEFAULT_BOUNDS.androidstudio },
+  pinball: { id: 'pinball', title: 'Cyber Cadet Pinball', isOpen: false, isMinimized: false, isMaximized: false, snapPosition: 'none', z: 100, x: 120, y: 60, ...DEFAULT_BOUNDS.pinball },
+  snaxia: { id: 'snaxia', title: 'Snaxia Arcade', isOpen: false, isMinimized: false, isMaximized: false, snapPosition: 'none', z: 100, x: 220, y: 70, ...DEFAULT_BOUNDS.snaxia },
 };
 
 export const useWindowsStore = create<WindowsStore>((set, get) => ({
@@ -107,7 +121,7 @@ export const useWindowsStore = create<WindowsStore>((set, get) => ({
     set({
       windows: {
         ...windows,
-        [id]: { ...windows[id], isOpen: false, isMinimized: false },
+        [id]: { ...windows[id], isOpen: false, isMinimized: false, isMaximized: false, snapPosition: 'none' },
       },
       activeId: nextActive,
       historyStack: newStack,
@@ -162,16 +176,53 @@ export const useWindowsStore = create<WindowsStore>((set, get) => ({
     });
   },
 
+  minimizeAllWindows: () => {
+    const { windows } = get();
+    const anyVisible = Object.values(windows).some((w) => w.isOpen && !w.isMinimized);
+    const updated = { ...windows };
+    (Object.keys(updated) as AppId[]).forEach((key) => {
+      if (updated[key].isOpen) {
+        updated[key] = { ...updated[key], isMinimized: anyVisible };
+      }
+    });
+    set({
+      windows: updated,
+      activeId: anyVisible ? null : Object.values(updated).find((w) => w.isOpen)?.id ?? null,
+    });
+  },
+
   toggleMaximizeWindow: (id) => {
     const { windows } = get();
+    const nextMax = !windows[id].isMaximized;
     set({
       windows: {
         ...windows,
         [id]: {
           ...windows[id],
-          isMaximized: !windows[id].isMaximized,
+          isMaximized: nextMax,
+          snapPosition: 'none',
         },
       },
+    });
+  },
+
+  snapWindow: (id, snapPosition) => {
+    const { windows, topZ } = get();
+    const nextZ = Math.min(topZ + 1, Z_INDEX.WINDOWS_MAX);
+    set({
+      windows: {
+        ...windows,
+        [id]: {
+          ...windows[id],
+          isOpen: true,
+          isMinimized: false,
+          isMaximized: false,
+          snapPosition,
+          z: nextZ,
+        },
+      },
+      activeId: id,
+      topZ: nextZ,
     });
   },
 
@@ -186,6 +237,7 @@ export const useWindowsStore = create<WindowsStore>((set, get) => ({
           y,
           w,
           h,
+          snapPosition: 'none',
         },
       },
     });

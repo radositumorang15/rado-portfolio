@@ -31,22 +31,30 @@ export const ProjectInspectorReadme: React.FC<ProjectInspectorReadmeProps> = ({
 
   return (
     <div className="flex flex-col gap-3 animate-in fade-in duration-200">
-      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-2">
-        <div className="flex items-center gap-2">
-          <FileText size={16} className="text-blue-400" />
-          <h3 className="text-sm font-bold text-white m-0 truncate">{project.title}</h3>
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--win-divider-stroke)] pb-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <FileText size={16} style={{ color: 'var(--win-accent-default)' }} className="shrink-0" />
+          <h3 className="text-sm font-semibold text-[var(--win-text-primary)] m-0 truncate">
+            {project.title}
+          </h3>
         </div>
-        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase bg-blue-600/30 text-blue-300 border border-blue-500/30">
+        <span
+          className="px-2 py-0.5 rounded-[4px] text-[10px] font-mono font-semibold uppercase shrink-0"
+          style={{
+            backgroundColor: 'var(--win-accent-soft)',
+            color: 'var(--win-accent-text-primary)',
+          }}
+        >
           {project.category}
         </span>
       </div>
 
-      {/* Quick Actions (GitHub + Live + Android Studio) */}
+      {/* Quick Actions */}
       <div className="flex flex-wrap gap-1.5 pt-1">
         {project.links.source && (
           <button
             onClick={() => onLaunchLink(project.links.source!, 'GitHub Repository')}
-            className="flex items-center gap-1 px-2.5 py-1 rounded bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-white transition-colors cursor-pointer"
+            className="win-control flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium cursor-pointer"
           >
             <Github size={12} />
             <span>GitHub</span>
@@ -55,25 +63,29 @@ export const ProjectInspectorReadme: React.FC<ProjectInspectorReadmeProps> = ({
         {project.links.live && (
           <button
             onClick={() => onLaunchLink(project.links.live!, project.title)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-[11px] font-medium text-white shadow-xs transition-colors cursor-pointer"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-[4px] text-[11px] font-semibold transition-opacity hover:opacity-90 cursor-pointer"
+            style={{
+              backgroundColor: 'var(--win-accent-default)',
+              color: 'var(--win-text-on-accent)',
+            }}
           >
             <ExternalLink size={12} />
-            <span>Live Demo</span>
+            <span>Live demo</span>
           </button>
         )}
         {project.links.video && (
           <button
             onClick={() => onLaunchLink(project.links.video!, 'Demo Video')}
-            className="flex items-center gap-1 px-2.5 py-1 rounded bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/40 text-[11px] font-medium text-purple-200 transition-colors cursor-pointer"
+            className="win-control flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium cursor-pointer"
           >
             <Video size={12} />
-            <span>Demo Video</span>
+            <span>Demo video</span>
           </button>
         )}
         {project.category === 'mobile' && (
           <button
             onClick={() => openWindow('androidstudio', project.slug)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/40 text-[11px] font-medium text-emerald-200 transition-colors cursor-pointer"
+            className="win-control flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium cursor-pointer"
             title="Open in Android Studio"
           >
             <Smartphone size={12} />
@@ -84,13 +96,20 @@ export const ProjectInspectorReadme: React.FC<ProjectInspectorReadmeProps> = ({
 
       {/* Key Features Checklist */}
       {project.features && project.features.length > 0 && (
-        <div className="p-3 rounded-lg bg-white/[0.04] border border-white/[0.08] flex flex-col gap-1.5 mt-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-white/50 block">
-            Key Capabilities
+        <div className="win-card p-3 flex flex-col gap-1.5 mt-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--win-text-tertiary)] block">
+            Key capabilities
           </span>
           {project.features.map((feat, idx) => (
-            <div key={idx} className="flex items-start gap-1.5 text-[11px] text-white/90 leading-tight">
-              <CheckCircle2 size={13} className="text-[#60CDFF] shrink-0 mt-0.5" />
+            <div
+              key={idx}
+              className="flex items-start gap-1.5 text-[11px] text-[var(--win-text-primary)] leading-tight"
+            >
+              <CheckCircle2
+                size={13}
+                style={{ color: 'var(--win-accent-default)' }}
+                className="shrink-0 mt-0.5"
+              />
               <span>{feat[lang] || feat.en}</span>
             </div>
           ))}
@@ -98,20 +117,20 @@ export const ProjectInspectorReadme: React.FC<ProjectInspectorReadmeProps> = ({
       )}
 
       {/* Markdown README Body */}
-      <div className="mt-1 p-3 rounded-lg bg-[#14161c] border border-white/[0.08] shadow-inner max-h-[280px] overflow-y-auto">
+      <div className="mt-1 p-3 rounded-[8px] bg-[var(--win-card-bg-secondary)] border border-[var(--win-card-stroke-default)] max-h-[280px] overflow-y-auto">
         <ProjectReadmeViewer content={readmeText} />
       </div>
 
       {/* Tech Stack Pills */}
       <div className="mt-1">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-white/50 block mb-1">
-          Tech Stack
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--win-text-tertiary)] block mb-1">
+          Tech stack
         </span>
         <div className="flex flex-wrap gap-1">
           {project.stack.map((t) => (
             <span
               key={t}
-              className="font-mono text-[10px] px-2 py-0.5 rounded bg-white/10 border border-white/10 text-white/90"
+              className="font-mono text-[10px] px-2 py-0.5 rounded-[4px] bg-[var(--win-control-fill-rest)] border border-[var(--win-control-stroke-default)] text-[var(--win-text-primary)]"
             >
               {t}
             </span>
@@ -121,4 +140,3 @@ export const ProjectInspectorReadme: React.FC<ProjectInspectorReadmeProps> = ({
     </div>
   );
 };
-

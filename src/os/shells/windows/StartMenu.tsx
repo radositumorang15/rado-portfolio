@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
-import { Search, Sparkles, ExternalLink } from 'lucide-react';
+import React, { useState } from 'react';
+import { Search, Power, Lock, Smartphone, Monitor, ExternalLink } from 'lucide-react';
 import { useWindowsStore } from '../../../store/windows';
+import { usePrefsStore } from '../../../store/prefs';
 import { profileData } from '../../../data/profile';
 import { notch } from '../../notch';
 import { playWindowsSound } from '../../../lib/audio';
@@ -12,12 +13,20 @@ interface StartMenuProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenSearch: () => void;
+  onLock?: () => void;
 }
 
-export const StartMenu: React.FC<StartMenuProps> = ({ isOpen, onClose, onOpenSearch }) => {
+export const StartMenu: React.FC<StartMenuProps> = ({
+  isOpen,
+  onClose,
+  onOpenSearch,
+  onLock,
+}) => {
   const openWindow = useWindowsStore((s) => s.openWindow);
   const focusWindow = useWindowsStore((s) => s.focusWindow);
   const windows = useWindowsStore((s) => s.windows);
+  const setShell = usePrefsStore((s) => s.setShell);
+  const [showPowerMenu, setShowPowerMenu] = useState(false);
 
   if (!isOpen) return null;
 
@@ -30,27 +39,42 @@ export const StartMenu: React.FC<StartMenuProps> = ({ isOpen, onClose, onOpenSea
 
   const handleAntigravityClick = () => {
     playWindowsSound('click');
-    notch.show({ title: 'Antigravity IDE 2.0', subtitle: 'Google Deepmind Agentic Workspace Active' });
+    notch.show({ title: 'Antigravity IDE', subtitle: 'Agentic Workspace Active' });
     if (!windows.terminal.isOpen) openWindow('terminal');
     else focusWindow('terminal');
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-[1100] flex justify-center items-end pb-14 select-none" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-[1100] flex justify-center items-end pb-14 select-none"
+      onClick={() => {
+        setShowPowerMenu(false);
+        onClose();
+      }}
+    >
       <div
-        className="glass-flyout w-[620px] max-h-[88vh] max-w-[95vw] p-6 text-white flex flex-col justify-between gap-5 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200 overflow-y-auto scrollbar-thin"
-        onClick={(e) => e.stopPropagation()}
+        className="win-acrylic w-[640px] max-h-[84vh] max-w-[95vw] rounded-[8px] flex flex-col justify-between overflow-hidden animate-win11-flyout"
+        onClick={(e) => {
+          e.stopPropagation();
+          if (showPowerMenu) setShowPowerMenu(false);
+        }}
       >
-        <div className="flex flex-col gap-4">
-          <div
-            onClick={() => { onClose(); onOpenSearch(); }}
-            className="flex items-center gap-2.5 px-4 h-9 rounded-md bg-white/10 hover:bg-white/15 border border-white/10 cursor-pointer text-xs text-white/60 transition-colors shadow-xs"
+        {/* Main Scrollable Start Body */}
+        <div className="p-6 pb-4 flex flex-col gap-5 overflow-y-auto">
+          {/* Official Windows 11 Search Pill */}
+          <button
+            onClick={() => {
+              onClose();
+              onOpenSearch();
+            }}
+            className="flex items-center gap-2.5 px-4 h-9 w-full rounded-full bg-[var(--win-input-bg)] hover:bg-[var(--win-control-fill-hover)] border border-[var(--win-control-stroke-default)] cursor-pointer text-xs text-[var(--win-text-secondary)] transition-colors text-left"
           >
-            <Search size={14} className="text-white/60" />
-            <span>Search apps, projects, games, tools... (Ctrl+K)</span>
-          </div>
+            <Search size={14} className="text-[var(--win-text-secondary)] shrink-0" />
+            <span>Search for apps, settings, and documents (Ctrl+K)</span>
+          </button>
 
+          {/* Pinned & Working All Apps Toggle */}
           <StartMenuPinned
             onClose={onClose}
             onOpenLink={handleOpenLink}
@@ -58,53 +82,121 @@ export const StartMenu: React.FC<StartMenuProps> = ({ isOpen, onClose, onOpenSea
           />
 
           {/* Recommended Section */}
-          <div className="flex flex-col gap-2 mt-1">
-            <span className="text-xs font-semibold text-white/80 px-1">Recommended</span>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs font-semibold text-[var(--win-text-primary)]">Recommended</span>
+              <button
+                onClick={() => {
+                  openWindow('projects');
+                  onClose();
+                }}
+                className="px-2 py-0.5 rounded-[4px] text-[11px] bg-[var(--win-control-fill-rest)] hover:bg-[var(--win-control-fill-hover)] border border-[var(--win-control-stroke-default)] text-[var(--win-text-primary)] cursor-pointer"
+              >
+                More ›
+              </button>
+            </div>
             <div className="grid grid-cols-2 gap-2 text-left">
-              <div
+              <button
                 onClick={() => handleOpenLink('https://github.dev/radositumorang15/rado-portfolio', 'VS Code Web')}
-                className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 cursor-pointer border border-white/5 transition-colors group"
+                className="flex items-center gap-2.5 p-2 rounded-[4px] hover:bg-[var(--win-subtle-fill-hover)] cursor-pointer transition-colors group text-left"
               >
-                <img src="/icons/win11/vscode.png" alt="VS Code" className="w-8 h-8 object-contain shrink-0 drop-shadow-sm" />
+                <img src="/icons/win11/vscode.png" alt="VS Code" className="w-8 h-8 object-contain shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-white truncate">Visual Studio Code</p>
-                  <p className="text-[11px] text-white/50 truncate">Interactive Web Workspace</p>
+                  <p className="text-xs font-normal text-[var(--win-text-primary)] truncate">Visual Studio Code</p>
+                  <p className="text-[11px] text-[var(--win-text-secondary)] truncate">Recently opened</p>
                 </div>
-                <ExternalLink size={12} className="text-white/40 group-hover:text-white shrink-0 mr-1" />
-              </div>
+                <ExternalLink size={12} className="text-[var(--win-text-tertiary)] group-hover:text-[var(--win-text-primary)] shrink-0" />
+              </button>
 
-              <div
+              <button
                 onClick={() => handleOpenLink(profileData.github, 'GitHub')}
-                className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 cursor-pointer border border-white/5 transition-colors group"
+                className="flex items-center gap-2.5 p-2 rounded-[4px] hover:bg-[var(--win-subtle-fill-hover)] cursor-pointer transition-colors group text-left"
               >
-                <img src="/icons/win11/github.png" alt="GitHub" className="w-8 h-8 object-contain shrink-0 drop-shadow-sm" />
+                <img src="/icons/win11/github.png" alt="GitHub" className="w-8 h-8 object-contain shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-white truncate">GitHub / radositumorang15</p>
-                  <p className="text-[11px] text-white/50 truncate">Source Repositories</p>
+                  <p className="text-xs font-normal text-[var(--win-text-primary)] truncate">GitHub Repositories</p>
+                  <p className="text-[11px] text-[var(--win-text-secondary)] truncate">radositumorang15</p>
                 </div>
-                <ExternalLink size={12} className="text-white/40 group-hover:text-white shrink-0 mr-1" />
-              </div>
+                <ExternalLink size={12} className="text-[var(--win-text-tertiary)] group-hover:text-[var(--win-text-primary)] shrink-0" />
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Footer User Profile */}
-        <div className="flex items-center justify-between pt-4 border-t border-white/10">
-          <div className="flex items-center gap-2.5">
-            <img src="/profile.jpeg" alt={profileData.name} className="w-9 h-9 rounded-full object-cover border border-white/20 shadow-md shrink-0" />
-            <div className="leading-tight">
-              <p className="text-xs font-semibold text-white">{profileData.name}</p>
-              <p className="text-[10px] text-white/60">Mobile Developer</p>
-            </div>
-          </div>
-
+        {/* Official Windows 11 Separated Footer Bar (Profile Left + Power Menu Right) */}
+        <div
+          className="relative px-7 h-15 flex items-center justify-between border-t border-[var(--win-divider-stroke)] shrink-0"
+          style={{ backgroundColor: 'var(--win-start-footer-bg)' }}
+        >
           <button
-            onClick={() => { openWindow('contact'); onClose(); }}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition-colors shadow-xs cursor-pointer"
+            onClick={() => {
+              openWindow('about');
+              onClose();
+            }}
+            className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-[4px] hover:bg-[var(--win-subtle-fill-hover)] transition-colors cursor-pointer"
           >
-            <Sparkles size={13} />
-            <span>Contact Me</span>
+            <img
+              src="/profile.jpeg"
+              alt={profileData.name}
+              className="w-8 h-8 rounded-full object-cover border border-[var(--win-control-stroke-secondary)] shrink-0"
+            />
+            <span className="text-xs font-normal text-[var(--win-text-primary)]">
+              {profileData.name}
+            </span>
           </button>
+
+          <div className="relative">
+            {showPowerMenu && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="win-acrylic absolute bottom-11 right-0 w-48 p-1 rounded-[8px] flex flex-col gap-0.5 z-50 animate-win11-open"
+              >
+                <button
+                  onClick={() => {
+                    playWindowsSound('click');
+                    setShowPowerMenu(false);
+                    onLock?.();
+                  }}
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-[4px] text-xs text-[var(--win-text-primary)] hover:bg-[var(--win-subtle-fill-hover)] cursor-pointer text-left"
+                >
+                  <Lock size={13} />
+                  <span>Lock screen</span>
+                </button>
+                <button
+                  onClick={() => {
+                    playWindowsSound('click');
+                    setShowPowerMenu(false);
+                    onClose();
+                    setShell('android');
+                  }}
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-[4px] text-xs text-[var(--win-text-primary)] hover:bg-[var(--win-subtle-fill-hover)] cursor-pointer text-left"
+                >
+                  <Smartphone size={13} />
+                  <span>Switch to Android 16</span>
+                </button>
+                <a
+                  href="/classic"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-[4px] text-xs text-[var(--win-text-primary)] hover:bg-[var(--win-subtle-fill-hover)] cursor-pointer text-left"
+                >
+                  <Monitor size={13} />
+                  <span>Classic CV view</span>
+                </a>
+              </div>
+            )}
+
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                playWindowsSound('click');
+                setShowPowerMenu((p) => !p);
+              }}
+              className="w-9 h-9 rounded-[4px] flex items-center justify-center text-[var(--win-text-primary)] hover:bg-[var(--win-subtle-fill-hover)] active:bg-[var(--win-subtle-fill-pressed)] transition-colors cursor-pointer"
+              title="Power"
+              aria-label="Power menu"
+            >
+              <Power size={16} />
+            </button>
+          </div>
         </div>
       </div>
     </div>

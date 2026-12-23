@@ -155,7 +155,7 @@ export const BottomSheet: React.FC<{
         onClick={(e) => e.stopPropagation()}
         style={{
           transform: shown ? `translateY(${dragY}px)` : 'translateY(100%)',
-          transition: dragging ? 'none' : 'transform 280ms cubic-bezier(.2,.8,.2,1)',
+          transition: dragging ? 'none' : 'transform 460ms cubic-bezier(0.38, 1.21, 0.22, 1)',
         }}
         className="w-full max-w-md mx-auto max-h-[85%] overflow-y-auto p-5 pt-2 rounded-[28px] bg-[var(--m3-surface-container)] text-[var(--m3-on-surface)] shadow-2xl flex flex-col gap-4 outline-none"
       >
